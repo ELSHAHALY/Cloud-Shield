@@ -1,0 +1,316 @@
+<!doctype html>
+<!--
+  Cloud Shield: DEPI project infographic (one 16:9 slide).
+  Edit this file, then regenerate the deliverables from this folder:
+    1. Open it in Chromium/Chrome at a 1280x720 viewport and take a screenshot at
+       device scale factor 2: CloudShield.png (2560x1440). With Playwright:
+       page.setViewportSize(1280x720), deviceScaleFactor 2, page.screenshot.
+    2. Put CloudShield.png full-bleed on a single 16:9 slide: CloudShield.pptx
+       (e.g. python-pptx: 13.333 x 7.5 in slide, picture at 0,0 full size).
+  DEPI-logo.png must stay next to this file. Fonts: Inter, JetBrains Mono.
+  Content source: README.md, docs/HANDOFF.md, docs/reports/01-07 (facts only).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cloud Shield infographic</title>
+<style>
+  :root {
+    --blue: #1e3a8a; --blue2: #2563eb; --purple: #6d28d9; --cyan: #0891b2; --orange: #ea580c; --green: #059669;
+    --ink: #0f172a; --ink2: #334155; --muted: #64748b; --line: #e2e8f0; --bg: #f5f7fb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    font-family: "Inter", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+    background-image: radial-gradient(ellipse 50% 40% at 0% 0%, rgba(37,99,235,.07), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 100% 100%, rgba(109,40,217,.07), transparent 70%),
+      linear-gradient(rgba(15,23,42,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    padding: 18px 24px 14px;
+    display: grid; grid-template-rows: 62px 140px 222px 120px 84px 14px; gap: 8px;
+  }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .card { background: rgba(255,255,255,.88); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px -10px rgba(15,23,42,.25), 0 1px 2px rgba(15,23,42,.05); }
+  .h { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 11.5px; letter-spacing: .01em; color: var(--ink); }
+  .num { font: 700 9px "JetBrains Mono", monospace; color: #fff; border-radius: 5px; padding: 2px 5px; }
+  .ic { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+  .ic svg { width: 14px; height: 14px; }
+  ul.k { list-style: none; margin-top: 6px; display: grid; gap: 3px; }
+  ul.k li { font-size: 9.6px; line-height: 1.32; color: var(--ink2); padding-left: 10px; position: relative; }
+  ul.k li::before { content: ""; position: absolute; left: 0; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .5; }
+  b { color: var(--ink); font-weight: 650; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 7px; font-size: 8.8px; font-weight: 600; white-space: nowrap; border: 1px solid; }
+  .label { font: 700 8px "Inter"; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  /* header */
+  header { display: flex; align-items: center; gap: 16px; }
+  .depi { display: flex; align-items: center; gap: 10px; padding-right: 16px; border-right: 1px solid var(--line); height: 54px; }
+  .depi .mark { width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; display: grid; place-items: center; font: 800 15px "Inter Display", "Inter"; letter-spacing: .04em; box-shadow: 0 6px 16px -6px rgba(30,58,138,.6); }
+  .depi .logo { height: 60px; width: auto; display: block; }
+  .depi .t1 { font: 800 15px "Inter Display", "Inter"; color: var(--blue); letter-spacing: .06em; }
+  .depi .t2 { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+  .depi .track { margin-top: 4px; display: inline-flex; gap: 5px; align-items: center; font-size: 9px; font-weight: 600; color: var(--purple); background: rgba(109,40,217,.08); border: 1px solid rgba(109,40,217,.25); border-radius: 999px; padding: 2px 8px; }
+  .title { flex: 1; min-width: 0; }
+  .title h1 { font: 800 30px/1.05 "Inter Display", "Inter"; letter-spacing: -.02em; white-space: nowrap; }
+  .title h1 em { font: 700 17px "Inter Display", "Inter"; font-style: normal; color: var(--ink); letter-spacing: -.01em; margin-left: 6px; }
+  .title h1 span { background: linear-gradient(90deg, var(--blue2), var(--purple) 55%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .title p { margin-top: 5px; font-size: 10.6px; color: var(--ink2); white-space: nowrap; }
+  .status { display: grid; gap: 4px; justify-items: end; }
+
+  /* row 1 roadmap */
+  .row1 { display: grid; grid-template-columns: 1fr 22px 1.15fr 22px 1.55fr 22px 1.05fr; align-items: stretch; }
+  .row1 .card { padding: 10px 12px; }
+  .arrow { display: grid; place-items: center; }
+  .arrow svg { width: 22px; height: 22px; }
+  .feat { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+
+  /* row 2 architecture */
+  .row2 { display: grid; grid-template-columns: 1fr 300px; gap: 10px; }
+  .arch { padding: 10px 12px; display: grid; grid-template-rows: auto 1fr 1fr 1fr; gap: 6px; }
+  .lane { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 8px; border-radius: 9px; padding: 5px 8px; }
+  .lane .ln { font-size: 9.5px; font-weight: 700; line-height: 1.2; }
+  .lane .ln small { display: block; font-weight: 500; color: var(--muted); font-size: 8px; margin-top: 1px; }
+  .flow { display: flex; align-items: center; flex-wrap: nowrap; gap: 3px; justify-content: space-between; }
+  .node { background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; font-size: 8.6px; font-weight: 600; white-space: nowrap; line-height: 1.15; text-align: center; }
+  .node small { display: block; font-weight: 500; font-size: 7.4px; color: var(--muted); }
+  .to { color: #94a3b8; font-size: 10px; }
+  .tb { font: 700 7px "JetBrains Mono", monospace; border-radius: 4px; padding: 1px 3px; margin-left: 3px; vertical-align: 1px; }
+  .side { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+  .pb { padding: 9px 11px; }
+  .pb table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  .pb td { font-size: 8.9px; padding: 2.5px 0; border-bottom: 1px dashed var(--line); color: var(--ink2); vertical-align: top; }
+  .pb td:first-child { font: 700 8.6px "JetBrains Mono", monospace; color: var(--purple); width: 40px; }
+  .mttc { padding: 9px 11px; background: linear-gradient(135deg, rgba(234,88,12,.08), rgba(255,255,255,.9)); border-color: rgba(234,88,12,.3); }
+  .mttc .f { font: 700 10.5px "JetBrains Mono", monospace; color: var(--ink); margin-top: 4px; }
+  .mttc .big { font: 800 20px "Inter Display", "Inter"; color: var(--orange); }
+
+  /* row 3 */
+  .row3 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+  .tl { padding: 10px 12px; }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 8px; position: relative; }
+  .steps::before { content: ""; position: absolute; left: 14px; right: 14px; top: 10px; height: 2px; background: linear-gradient(90deg, var(--blue2), var(--purple), var(--cyan)); border-radius: 2px; }
+  .step { position: relative; padding-right: 6px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 800 10px "Inter"; color: #fff; position: relative; box-shadow: 0 0 0 3px #fff; }
+  .step .d { font: 600 8.4px "JetBrains Mono", monospace; color: var(--muted); margin-top: 4px; }
+  .step .n { font-size: 9.2px; font-weight: 700; margin-top: 1px; }
+  .step .w { font-size: 8.3px; color: var(--ink2); line-height: 1.25; margin-top: 1px; }
+  .ver { padding: 10px 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+  .kpi { border: 1px solid var(--line); border-radius: 9px; padding: 5px 7px; background: #fff; }
+  .kpi .v { font: 800 16px "Inter Display", "Inter"; letter-spacing: -.01em; }
+  .kpi .l { font-size: 8px; color: var(--muted); line-height: 1.2; }
+
+  /* row 4 */
+  .row4 { display: grid; grid-template-columns: 1.35fr 1fr 0.95fr; gap: 10px; }
+  .row4 .card { padding: 8px 12px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+  .bd { font-size: 8.4px; font-weight: 600; border-radius: 5px; padding: 1.5px 5px; border: 1px solid; }
+  .aws { color: #9a3412; border-color: #fed7aa; background: #fff7ed; }
+  .iac { color: #5b21b6; border-color: #ddd6fe; background: #f5f3ff; }
+  .app { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
+  .sec { color: #065f46; border-color: #a7f3d0; background: #ecfdf5; }
+  .out { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin-top: 5px; }
+  .out div { font-size: 9px; color: var(--ink2); display: flex; gap: 5px; align-items: baseline; }
+  .out div::before { content: "✔"; color: var(--green); font-weight: 800; font-size: 9px; }
+  footer { display: flex; justify-content: space-between; align-items: center; font-size: 8.4px; color: var(--muted); }
+  footer b { color: var(--ink2); }
+  footer i { font-style: normal; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header>
+  <div class="depi">
+    <img class="logo" src="DEPI-logo.png" alt="DEPI: Digital Egypt Pioneers Initiative logo" />
+    <div>
+      <div class="t1">DEPI</div>
+      <div class="t2">Digital Egypt Pioneers Initiative</div>
+      <div class="track">Track: AWS Cloud Security</div>
+    </div>
+  </div>
+  <div class="title">
+    <h1><span>Cloud Shield</span> <em>Automated DevSecOps &amp; Cloud Incident Response (SOAR)</em></h1>
+    <p>A multi-tenant document API on AWS with <b>two defensive loops</b>: shift-left CI security gates + shift-right automated containment</p>
+  </div>
+  <div class="status">
+    <span class="chip" style="color:#065f46;border-color:#a7f3d0;background:#ecfdf5">● Built · independently audited · CI green</span>
+    <span class="chip" style="color:#9a3412;border-color:#fed7aa;background:#fff7ed">● Not yet applied to AWS · single account (ADR-0001)</span>
+  </div>
+</header>
+
+<!-- ============ ROW 1: ROADMAP ============ -->
+<section class="row1">
+  <div class="card" data-box="problem">
+    <div class="h"><span class="ic" style="background:rgba(234,88,12,.1);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.75 2.25 20.25h19.5zM12 9.75v4.5M12 17.25h.01"/></svg></span>Business problem <span class="num" style="background:var(--orange);margin-left:auto">01</span></div>
+    <ul class="k">
+      <li>Build-time gates and runtime response live in <b>separate systems</b></li>
+      <li>Automation can act on the <b>wrong target</b> or claim success it never showed</li>
+      <li>Response time reported <b>without a definition</b>; evidence integrity hard to prove</li>
+    </ul>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
+  <div class="card" data-box="solution">
+    <div class="h"><span class="ic" style="background:rgba(37,99,235,.1);color:var(--blue2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.25c0 4.66 3.2 8.6 7.5 9.75 4.3-1.15 7.5-5.09 7.5-9.75V6zM9 12l2.25 2.25L15 10.5"/></svg></span>Solution: two loops <span class="num" style="background:var(--blue2);margin-left:auto">02</span></div>
+    <ul class="k">
+      <li><b>Shift-left:</b> GitHub Actions with 6 security scans + <span class="mono">soar</span> &amp; <span class="mono">app</span> gates</li>
+      <li><b>Shift-right:</b> GuardDuty → EventBridge → Step Functions <span class="mono">cs-ir-router</span> → playbooks; <b>eradication stays human-gated</b></li>
+      <li><b>Linked:</b> image pushed only if every scan passed; posture banner shows gate outcomes</li>
+    </ul>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
+  <div class="card" data-box="features">
+    <div class="h"><span class="ic" style="background:rgba(109,40,217,.1);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 3.75h6.75v6.75H3.75zM13.5 3.75h6.75v6.75H13.5zM3.75 13.5h6.75v6.75H3.75zM13.5 13.5h6.75v6.75H13.5z"/></svg></span>Core features <span class="num" style="background:var(--purple);margin-left:auto">03</span></div>
+    <div class="feat">
+      <ul class="k">
+        <li><b>5 SOAR playbooks</b> behind a fail-closed safety guard; dry-run on by default</li>
+        <li><b>Multi-tenant document API</b>: tenant from the token, cross-tenant = 404</li>
+        <li><b>Chain of custody:</b> SHA-256 recomputed from S3 + IR report</li>
+      </ul>
+      <ul class="k">
+        <li><b>SOC dashboard:</b> posture, MTTC, ATT&amp;CK, SOAR timeline, evidence</li>
+        <li><b>Regional GRC hub</b> (EG / EU / SA, 32 rules) + Compliance Readiness Pack</li>
+        <li><b>Decoy route</b> <span class="mono">/api/admin</span>: notify-only, never blocks</li>
+      </ul>
+    </div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
+  <div class="card" data-box="users">
+    <div class="h"><span class="ic" style="background:rgba(8,145,178,.1);color:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.25a3.38 3.38 0 1 0 0-6.75 3.38 3.38 0 0 0 0 6.75M2.25 19.5a6.75 6.75 0 0 1 13.5 0M15.75 4.65a3.38 3.38 0 0 1 0 6.45M18 13.6a6.75 6.75 0 0 1 3.75 5.9"/></svg></span>Users (Cognito groups) <span class="num" style="background:var(--cyan);margin-left:auto">04</span></div>
+    <ul class="k">
+      <li><b>Tenant admin:</b> docs, audit, agreements, GRC profile</li>
+      <li><b>Member:</b> documents (own writes), GRC read</li>
+      <li><b>Auditor:</b> read-only docs &amp; audit, GRC assess</li>
+      <li><b>SecOps analyst:</b> SOC &amp; evidence, <b>no tenant docs</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ ROW 2: ARCHITECTURE ============ -->
+<section class="row2">
+  <div class="card arch" data-box="arch">
+    <div class="h"><span class="ic" style="background:rgba(30,58,138,.1);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.25 8.25 12 13.5l9.75-5.25zM2.25 12.75 12 18l9.75-5.25M2.25 16.5 12 21.75l9.75-5.25"/></svg></span>Architecture: trust boundaries TB0–TB5, single account today, multi-account target <span class="num" style="background:var(--blue);margin-left:auto">05</span></div>
+
+    <div class="lane" style="background:rgba(109,40,217,.05);border:1px solid rgba(109,40,217,.15)">
+      <div class="ln" style="color:var(--purple)">Shift-left · CI<small>GitHub Actions · OIDC, no long-lived keys</small></div>
+      <div class="flow">
+        <span class="node">secrets<small>Gitleaks</small></span><span class="to">→</span>
+        <span class="node">SAST<small>Semgrep</small></span><span class="to">→</span>
+        <span class="node">SCA<small>Trivy fs</small></span><span class="to">→</span>
+        <span class="node">IaC<small>Terraform + Checkov</small></span><span class="to">→</span>
+        <span class="node">soar · app<small>pytest · Jest · Vitest</small></span><span class="to">→</span>
+        <span class="node">image<small>Trivy + SBOM</small></span><span class="to">→</span>
+        <span class="node">ECR<small>push on main only<span class="tb" style="background:#ede9fe;color:#5b21b6">TB4</span></small></span><span class="to">→</span>
+        <span class="node">DAST<small>ZAP · staging</small></span>
+      </div>
+    </div>
+
+    <div class="lane" style="background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.15)">
+      <div class="ln" style="color:var(--blue2)">Request path<small>tenant traffic, TB0 → TB3</small></div>
+      <div class="flow">
+        <span class="node">Browser / SPA<small>React 19<span class="tb" style="background:#f1f5f9;color:#475569">TB0</span></small></span><span class="to">→</span>
+        <span class="node">CloudFront + WAF<small>edge<span class="tb" style="background:#dbeafe;color:#1e40af">TB1</span></small></span><span class="to">→</span>
+        <span class="node">API Gateway<small>regional WAF + Cognito</small></span><span class="to">→</span>
+        <span class="node">VPC Link → NLB<small>internal</small></span><span class="to">→</span>
+        <span class="node">docs-api<small>ECS Fargate<span class="tb" style="background:#cffafe;color:#155e75">TB2</span></small></span><span class="to">→</span>
+        <span class="node">DynamoDB · S3 · KMS<small>documents + audit<span class="tb" style="background:#d1fae5;color:#065f46">TB3</span></small></span>
+      </div>
+    </div>
+
+    <div class="lane" style="background:rgba(234,88,12,.05);border:1px solid rgba(234,88,12,.18)">
+      <div class="ln" style="color:var(--orange)">Shift-right · SOAR<small>detect → contain → evidence, TB5</small></div>
+      <div class="flow">
+        <span class="node">GuardDuty<small>+ CloudTrail · Config</small></span><span class="to">→</span>
+        <span class="node">EventBridge<small>soar-guardduty rule</small></span><span class="to">→</span>
+        <span class="node">Step Functions<small class="mono">cs-ir-router</small></span><span class="to">→</span>
+        <span class="node">Safety guard<small>fail-closed · scope tag</small></span><span class="to">→</span>
+        <span class="node">PB-01…05<small>Lambda playbooks</small></span><span class="to">→</span>
+        <span class="node">MarkContained<small>read-back verified</small></span><span class="to">→</span>
+        <span class="node">Evidence S3<small>SHA-256</small></span><span class="to">→</span>
+        <span class="node">SNS / ChatOps<small>analyst</small></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card pb" data-box="playbooks">
+      <div class="h"><span class="ic" style="background:rgba(109,40,217,.1);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 5.25 13.5h6L10.5 21l8.25-10.5h-6z"/></svg></span>SOAR playbooks (scenarios A–E) <span class="num" style="background:var(--purple);margin-left:auto">06</span></div>
+      <table>
+        <tr><td>PB-01</td><td>EC2 isolate: NACL deny, quarantine SG, EBS snapshot</td></tr>
+        <tr><td>PB-02</td><td>IAM access-key + session revoke</td></tr>
+        <tr><td>PB-03</td><td>S3 Block Public Access restore + pre-state evidence</td></tr>
+        <tr><td>PB-04</td><td>ECS task stop + redeploy (no eradication)</td></tr>
+        <tr><td>PB-05</td><td>WAF IP block, corroborated, 24 h auto-expiry</td></tr>
+      </table>
+    </div>
+    <div class="card mttc" data-box="mttc">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div class="label" style="color:var(--orange)">MTTC target</div><div class="f">containedAt − eventTime</div></div>
+        <div class="big">&lt; 60 s</div>
+      </div>
+      <div style="font-size:8.4px;color:var(--ink2);margin-top:3px">A <b>target</b>, not yet measured on AWS: M3/M4 runs pending the first lab apply</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROW 3: TIMELINE + VERIFICATION ============ -->
+<section class="row3">
+  <div class="card tl" data-box="timeline">
+    <div class="h"><span class="ic" style="background:rgba(37,99,235,.1);color:var(--blue2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.5V12l3 1.5"/></svg></span>Development timeline (Oct 2026, each phase independently audited) <span class="num" style="background:var(--blue2);margin-left:auto">07</span></div>
+    <div class="steps">
+      <div class="step"><div class="dot" style="background:#1e3a8a">A</div><div class="d">8–14 Oct</div><div class="n">Design &amp; scaffold</div><div class="w">review, IaC scaffold, CI fix</div></div>
+      <div class="step"><div class="dot" style="background:#2563eb">B</div><div class="d">14 Oct · PR #1</div><div class="n">SOAR engine</div><div class="w">guard, PB-01..03</div></div>
+      <div class="step"><div class="dot" style="background:#4f46e5">C</div><div class="d">14 Oct · PR #2</div><div class="n">Detection</div><div class="w">Athena hunting, attack sims</div></div>
+      <div class="step"><div class="dot" style="background:#6d28d9">D</div><div class="d">16 Oct · PR #3</div><div class="n">Edge &amp; identity</div><div class="w">Cognito, WAF, PB-04/05</div></div>
+      <div class="step"><div class="dot" style="background:#0e7490">E</div><div class="d">16–17 Oct · PR #4</div><div class="n">App, SOC &amp; GRC</div><div class="w">docs-api, SPA, local stack</div></div>
+      <div class="step"><div class="dot" style="background:#0891b2">F</div><div class="d">17 Oct · PR #5</div><div class="n">Capstone QA</div><div class="w">verify-all, reports, demo</div></div>
+    </div>
+  </div>
+  <div class="card ver" data-box="verify">
+    <div class="h"><span class="ic" style="background:rgba(5,150,105,.1);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75 9.75 18 19.5 6"/></svg></span>Verification · <span class="mono" style="font-size:9.5px;font-weight:600">make verify-all</span> · 17 Oct <span class="num" style="background:var(--green);margin-left:auto">08</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" style="color:var(--blue2)">711</div><div class="l">pytest (SOAR), 97.6 % coverage</div></div>
+      <div class="kpi"><div class="v" style="color:var(--purple)">110</div><div class="l">Terraform tests passed</div></div>
+      <div class="kpi"><div class="v" style="color:var(--cyan)">353</div><div class="l">Jest 290 + Vitest 63 app tests</div></div>
+      <div class="kpi"><div class="v" style="color:var(--green)">0</div><div class="l">Checkov failures (953 + 202 passed)</div></div>
+    </div>
+    <div style="font-size:8.4px;color:var(--ink2);margin-top:5px">local-smoke 8/8 · gitleaks: no leaks · CI green on PRs #1–#5, scans really passed</div>
+  </div>
+</section>
+
+<!-- ============ ROW 4: STACK + OUTCOMES + NEXT ============ -->
+<section class="row4">
+  <div class="card" data-box="stack">
+    <div class="h"><span class="ic" style="background:rgba(30,58,138,.1);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h15v6h-15zM4.5 13.5h15v6h-15zM7.5 7.5h.01M7.5 16.5h.01"/></svg></span>Technology stack <span class="num" style="background:var(--blue);margin-left:auto">09</span></div>
+    <div class="badges">
+      <span class="bd aws">GuardDuty</span><span class="bd aws">Step Functions</span><span class="bd aws">Lambda</span><span class="bd aws">EventBridge</span><span class="bd aws">ECS Fargate</span><span class="bd aws">API Gateway</span><span class="bd aws">CloudFront + WAF</span><span class="bd aws">Cognito</span><span class="bd aws">DynamoDB</span><span class="bd aws">S3</span><span class="bd aws">KMS</span><span class="bd aws">Athena</span>
+      <span class="bd iac">Terraform</span><span class="bd iac">GitHub Actions</span>
+      <span class="bd app">TypeScript</span><span class="bd app">Express 5</span><span class="bd app">React 19</span><span class="bd app">Python 3.13</span><span class="bd app">Docker</span>
+      <span class="bd sec">Gitleaks</span><span class="bd sec">Semgrep</span><span class="bd sec">Trivy</span><span class="bd sec">Checkov</span><span class="bd sec">ZAP</span>
+    </div>
+  </div>
+  <div class="card" data-box="outcomes">
+    <div class="h"><span class="ic" style="background:rgba(5,150,105,.1);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h6.75L18.75 8.7V20.25H7zM13.5 3.75V9h5.25M9.75 13.5h5.25M9.75 16.5h3.75"/></svg></span>Project outcomes <span class="num" style="background:var(--green);margin-left:auto">10</span></div>
+    <div class="out">
+      <div>Web app + docs-api</div><div>SOAR guard + 5 playbooks</div>
+      <div>Terraform: 9 modules</div><div>CI pipeline, 7 checks</div>
+      <div>7 report chapters, 6 ADRs</div><div>Demo runbook + deck</div>
+    </div>
+  </div>
+  <div class="card" data-box="next">
+    <div class="h"><span class="ic" style="background:rgba(234,88,12,.1);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>Next <span class="num" style="background:var(--orange);margin-left:auto">11</span></div>
+    <ul class="k" style="margin-top:4px">
+      <li><b>First lab apply</b> → measure MTTC on AWS</li>
+      <li>Enforce gates + branch protection</li>
+      <li>Multi-account; IAM-level tenant isolation</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <span><b>Team:</b> Abdallah Wael Elshahaly <i>(Platform / CI-CD)</i> · Yasseen Ahmed ELSayed <i>(App / Identity / Data)</i> · Ahmed Khaled Said <i>(SecOps / SOAR / Forensics)</i></span>
+  <span>Source: github.com/ELSHAHALY/Cloud-Shield · README, HANDOFF, docs/reports 01–07</span>
+</footer>
+</body>
+</html>
