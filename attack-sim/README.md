@@ -2,7 +2,7 @@
 
 The attack simulations now live in **`soar/sims/`** (decision D1: they share the SOAR `core/` and the one `gate: soar` CI job), with full `pytest` coverage. This folder keeps the risk rules they enforce.
 
-See [`soar/sims/README.md`](../soar/README.md) for the runner, modes and scenario table, and [`detection/athena-queries/`](../detection/athena-queries) for the hunt queries that read the incidents they produce.
+See [`soar/sims/README.md`](../soar/sims/README.md) for the runner, modes and scenario table, and [`detection/athena-queries/`](../detection/athena-queries) for the hunt queries that read the incidents they produce.
 
 **Rules (risk R4, AWS Abuse) — enforced in code by `soar/sims/safety.py`:**
 

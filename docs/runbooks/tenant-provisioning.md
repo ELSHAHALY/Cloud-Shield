@@ -35,7 +35,7 @@ Cognito emails a temporary password, valid for 1 day. At first sign-in the user 
 | Group | Who | API permissions |
 |---|---|---|
 | `member` | normal tenant user | own tenant's documents |
-| `admin` | tenant administrator | own tenant's documents and users |
+| `admin` | tenant administrator | the tenant's documents (any of them), audit trail, agreement acceptance and GRC profile; users are created by S2 with the Cognito CLI (this runbook), not in the app |
 | `auditor` | compliance reviewer | read-only, including the tenant's audit trail |
 | `secops-analyst` | CloudShield SOC (internal staff only) | the SOC dashboard (plan §8.8) |
 
@@ -56,7 +56,7 @@ aws cognito-idp admin-list-groups-for-user --user-pool-id "$POOL" --username "us
 
 ## 4. First sign-in: onboarding (Phase E D26)
 
-The tenant's **first** user should be its `admin`. At first sign-in the SPA routes the admin to `/onboarding`:
+The tenant's **first** user should be its `admin`. At first sign-in the home page shows a banner linking to `/onboarding`, and any write blocked by a missing agreement redirects there:
 
 1. Read the DPA and the SLA (plain text) and tick "I confirm I have authority to bind <tenant> to this agreement", then **Accept**. The API records click-through acceptance (user, time, text SHA-256, source IP, request id). It is evidence of acceptance, not a qualified or advanced electronic signature; the texts are templates.
 2. Until every required agreement is accepted, document uploads and changes answer **403 `AGREEMENT_REQUIRED`** for everyone in the tenant (reads still work).
