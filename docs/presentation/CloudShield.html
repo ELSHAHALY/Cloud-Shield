@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <!--
   Cloud Shield: DEPI project infographic (one 16:9 slide).
   Edit this file, then regenerate the deliverables from this folder:
@@ -12,7 +12,7 @@
 -->
 <html lang="en">
 <head>
-<meta charset="utf-8" />
+<meta charset="utf-8">
 <title>Cloud Shield infographic</title>
 <style>
   :root {
@@ -115,7 +115,49 @@
   .out div::before { content: "✔"; color: var(--green); font-weight: 800; font-size: 9px; }
   footer { display: flex; justify-content: space-between; align-items: center; font-size: 8.4px; color: var(--muted); }
   footer b { color: var(--ink2); }
-  footer i { font-style: normal; color: #94a3b8; }
+  footer i { font-style: normal; color: #64748b; }
+
+  /* utility classes (formerly inline styles) */
+  .fg-purple { color:var(--purple); }
+  .fg-orange { color:var(--orange); }
+  .fg-blue2 { color:var(--blue2); }
+  .fg-green { color:var(--green); }
+  .fg-cyan { color:var(--cyan); }
+  .tint-green { background:rgba(5,150,105,.1);color:var(--green); }
+  .tint-blue2 { background:rgba(37,99,235,.1);color:var(--blue2); }
+  .tint-blue { background:rgba(30,58,138,.1);color:var(--blue); }
+  .tint-orange { background:rgba(234,88,12,.1);color:var(--orange); }
+  .tint-purple { background:rgba(109,40,217,.1);color:var(--purple); }
+  .tint-cyan { background:rgba(8,145,178,.1);color:var(--cyan); }
+  ul.k.mt4 { margin-top: 4px; }
+  .mono-sm { font-size:9.5px;font-weight:600; }
+  .row-between { display:flex;justify-content:space-between;align-items:center; }
+  .chip-warn { color:#9a3412;border-color:#fed7aa;background:#fff7ed; }
+  .chip-good { color:#065f46;border-color:#a7f3d0;background:#ecfdf5; }
+  .lane-req { background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.15); }
+  .lane-right { background:rgba(234,88,12,.05);border:1px solid rgba(234,88,12,.18); }
+  .lane-left { background:rgba(109,40,217,.05);border:1px solid rgba(109,40,217,.15); }
+  .tb0 { background:#f1f5f9;color:#475569; }
+  .tb1 { background:#dbeafe;color:#1e40af; }
+  .tb2 { background:#cffafe;color:#155e75; }
+  .tb3 { background:#d1fae5;color:#065f46; }
+  .tb4 { background:#ede9fe;color:#5b21b6; }
+  .dot-a { background:#1e3a8a; }
+  .dot-b { background:#2563eb; }
+  .dot-c { background:#4f46e5; }
+  .dot-d { background:#6d28d9; }
+  .dot-e { background:#0e7490; }
+  .dot-f { background:#0891b2; }
+  .bg-purple { background: var(--purple); }
+  .bg-orange { background: var(--orange); }
+  .bg-green { background: var(--green); }
+  .bg-blue2 { background: var(--blue2); }
+  .bg-blue { background: var(--blue); }
+  .bg-cyan { background: var(--cyan); }
+  .push { margin-left: auto; }
+  .mt3 { margin-top: 3px; }
+  .mt5 { margin-top: 5px; }
+  .note { font-size: 8.4px; color: var(--ink2); }
 </style>
 </head>
 <body>
@@ -123,7 +165,7 @@
 <!-- ============ HEADER ============ -->
 <header>
   <div class="depi">
-    <img class="logo" src="DEPI-logo.png" alt="DEPI: Digital Egypt Pioneers Initiative logo" />
+    <img class="logo" src="DEPI-logo.png" alt="DEPI: Digital Egypt Pioneers Initiative logo">
     <div>
       <div class="t1">DEPI</div>
       <div class="t2">Digital Egypt Pioneers Initiative</div>
@@ -135,15 +177,15 @@
     <p>A multi-tenant document API on AWS with <b>two defensive loops</b>: shift-left CI security gates + shift-right automated containment</p>
   </div>
   <div class="status">
-    <span class="chip" style="color:#065f46;border-color:#a7f3d0;background:#ecfdf5">● Built · independently audited · CI green</span>
-    <span class="chip" style="color:#9a3412;border-color:#fed7aa;background:#fff7ed">● Not yet applied to AWS · single account (ADR-0001)</span>
+    <span class="chip chip-good">● Built · independently audited · CI green</span>
+    <span class="chip chip-warn">● Not yet applied to AWS · single account (ADR-0001)</span>
   </div>
 </header>
 
 <!-- ============ ROW 1: ROADMAP ============ -->
 <section class="row1">
   <div class="card" data-box="problem">
-    <div class="h"><span class="ic" style="background:rgba(234,88,12,.1);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.75 2.25 20.25h19.5zM12 9.75v4.5M12 17.25h.01"/></svg></span>Business problem <span class="num" style="background:var(--orange);margin-left:auto">01</span></div>
+    <div class="h"><span class="ic tint-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.75 2.25 20.25h19.5zM12 9.75v4.5M12 17.25h.01"/></svg></span>Business problem <span class="num bg-orange push">01</span></div>
     <ul class="k">
       <li>Build-time gates and runtime response live in <b>separate systems</b></li>
       <li>Automation can act on the <b>wrong target</b> or claim success it never showed</li>
@@ -152,7 +194,7 @@
   </div>
   <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
   <div class="card" data-box="solution">
-    <div class="h"><span class="ic" style="background:rgba(37,99,235,.1);color:var(--blue2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.25c0 4.66 3.2 8.6 7.5 9.75 4.3-1.15 7.5-5.09 7.5-9.75V6zM9 12l2.25 2.25L15 10.5"/></svg></span>Solution: two loops <span class="num" style="background:var(--blue2);margin-left:auto">02</span></div>
+    <div class="h"><span class="ic tint-blue2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.25c0 4.66 3.2 8.6 7.5 9.75 4.3-1.15 7.5-5.09 7.5-9.75V6zM9 12l2.25 2.25L15 10.5"/></svg></span>Solution: two loops <span class="num bg-blue2 push">02</span></div>
     <ul class="k">
       <li><b>Shift-left:</b> GitHub Actions with 6 security scans + <span class="mono">soar</span> &amp; <span class="mono">app</span> gates</li>
       <li><b>Shift-right:</b> GuardDuty → EventBridge → Step Functions <span class="mono">cs-ir-router</span> → playbooks; <b>eradication stays human-gated</b></li>
@@ -161,7 +203,7 @@
   </div>
   <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
   <div class="card" data-box="features">
-    <div class="h"><span class="ic" style="background:rgba(109,40,217,.1);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 3.75h6.75v6.75H3.75zM13.5 3.75h6.75v6.75H13.5zM3.75 13.5h6.75v6.75H3.75zM13.5 13.5h6.75v6.75H13.5z"/></svg></span>Core features <span class="num" style="background:var(--purple);margin-left:auto">03</span></div>
+    <div class="h"><span class="ic tint-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 3.75h6.75v6.75H3.75zM13.5 3.75h6.75v6.75H13.5zM3.75 13.5h6.75v6.75H3.75zM13.5 13.5h6.75v6.75H13.5z"/></svg></span>Core features <span class="num bg-purple push">03</span></div>
     <div class="feat">
       <ul class="k">
         <li><b>5 SOAR playbooks</b> behind a fail-closed safety guard; dry-run on by default</li>
@@ -177,7 +219,7 @@
   </div>
   <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></div>
   <div class="card" data-box="users">
-    <div class="h"><span class="ic" style="background:rgba(8,145,178,.1);color:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.25a3.38 3.38 0 1 0 0-6.75 3.38 3.38 0 0 0 0 6.75M2.25 19.5a6.75 6.75 0 0 1 13.5 0M15.75 4.65a3.38 3.38 0 0 1 0 6.45M18 13.6a6.75 6.75 0 0 1 3.75 5.9"/></svg></span>Users (Cognito groups) <span class="num" style="background:var(--cyan);margin-left:auto">04</span></div>
+    <div class="h"><span class="ic tint-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.25a3.38 3.38 0 1 0 0-6.75 3.38 3.38 0 0 0 0 6.75M2.25 19.5a6.75 6.75 0 0 1 13.5 0M15.75 4.65a3.38 3.38 0 0 1 0 6.45M18 13.6a6.75 6.75 0 0 1 3.75 5.9"/></svg></span>Users (Cognito groups) <span class="num bg-cyan push">04</span></div>
     <ul class="k">
       <li><b>Tenant admin:</b> docs, audit, agreements, GRC profile</li>
       <li><b>Member:</b> documents (own writes), GRC read</li>
@@ -190,10 +232,10 @@
 <!-- ============ ROW 2: ARCHITECTURE ============ -->
 <section class="row2">
   <div class="card arch" data-box="arch">
-    <div class="h"><span class="ic" style="background:rgba(30,58,138,.1);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.25 8.25 12 13.5l9.75-5.25zM2.25 12.75 12 18l9.75-5.25M2.25 16.5 12 21.75l9.75-5.25"/></svg></span>Architecture: trust boundaries TB0–TB5, single account today, multi-account target <span class="num" style="background:var(--blue);margin-left:auto">05</span></div>
+    <div class="h"><span class="ic tint-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.25 8.25 12 13.5l9.75-5.25zM2.25 12.75 12 18l9.75-5.25M2.25 16.5 12 21.75l9.75-5.25"/></svg></span>Architecture: trust boundaries TB0–TB5, single account today, multi-account target <span class="num bg-blue push">05</span></div>
 
-    <div class="lane" style="background:rgba(109,40,217,.05);border:1px solid rgba(109,40,217,.15)">
-      <div class="ln" style="color:var(--purple)">Shift-left · CI<small>GitHub Actions · OIDC, no long-lived keys</small></div>
+    <div class="lane lane-left">
+      <div class="ln fg-purple">Shift-left · CI<small>GitHub Actions · OIDC, no long-lived keys</small></div>
       <div class="flow">
         <span class="node">secrets<small>Gitleaks</small></span><span class="to">→</span>
         <span class="node">SAST<small>Semgrep</small></span><span class="to">→</span>
@@ -201,25 +243,25 @@
         <span class="node">IaC<small>Terraform + Checkov</small></span><span class="to">→</span>
         <span class="node">soar · app<small>pytest · Jest · Vitest</small></span><span class="to">→</span>
         <span class="node">image<small>Trivy + SBOM</small></span><span class="to">→</span>
-        <span class="node">ECR<small>push on main only<span class="tb" style="background:#ede9fe;color:#5b21b6">TB4</span></small></span><span class="to">→</span>
+        <span class="node">ECR<small>push on main only<span class="tb tb4">TB4</span></small></span><span class="to">→</span>
         <span class="node">DAST<small>ZAP · staging</small></span>
       </div>
     </div>
 
-    <div class="lane" style="background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.15)">
-      <div class="ln" style="color:var(--blue2)">Request path<small>tenant traffic, TB0 → TB3</small></div>
+    <div class="lane lane-req">
+      <div class="ln fg-blue2">Request path<small>tenant traffic, TB0 → TB3</small></div>
       <div class="flow">
-        <span class="node">Browser / SPA<small>React 19<span class="tb" style="background:#f1f5f9;color:#475569">TB0</span></small></span><span class="to">→</span>
-        <span class="node">CloudFront + WAF<small>edge<span class="tb" style="background:#dbeafe;color:#1e40af">TB1</span></small></span><span class="to">→</span>
+        <span class="node">Browser / SPA<small>React 19<span class="tb tb0">TB0</span></small></span><span class="to">→</span>
+        <span class="node">CloudFront + WAF<small>edge<span class="tb tb1">TB1</span></small></span><span class="to">→</span>
         <span class="node">API Gateway<small>regional WAF + Cognito</small></span><span class="to">→</span>
         <span class="node">VPC Link → NLB<small>internal</small></span><span class="to">→</span>
-        <span class="node">docs-api<small>ECS Fargate<span class="tb" style="background:#cffafe;color:#155e75">TB2</span></small></span><span class="to">→</span>
-        <span class="node">DynamoDB · S3 · KMS<small>documents + audit<span class="tb" style="background:#d1fae5;color:#065f46">TB3</span></small></span>
+        <span class="node">docs-api<small>ECS Fargate<span class="tb tb2">TB2</span></small></span><span class="to">→</span>
+        <span class="node">DynamoDB · S3 · KMS<small>documents + audit<span class="tb tb3">TB3</span></small></span>
       </div>
     </div>
 
-    <div class="lane" style="background:rgba(234,88,12,.05);border:1px solid rgba(234,88,12,.18)">
-      <div class="ln" style="color:var(--orange)">Shift-right · SOAR<small>detect → contain → evidence, TB5</small></div>
+    <div class="lane lane-right">
+      <div class="ln fg-orange">Shift-right · SOAR<small>detect → contain → evidence, TB5</small></div>
       <div class="flow">
         <span class="node">GuardDuty<small>+ CloudTrail · Config</small></span><span class="to">→</span>
         <span class="node">EventBridge<small>soar-guardduty rule</small></span><span class="to">→</span>
@@ -235,21 +277,23 @@
 
   <div class="side">
     <div class="card pb" data-box="playbooks">
-      <div class="h"><span class="ic" style="background:rgba(109,40,217,.1);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 5.25 13.5h6L10.5 21l8.25-10.5h-6z"/></svg></span>SOAR playbooks (scenarios A–E) <span class="num" style="background:var(--purple);margin-left:auto">06</span></div>
+      <div class="h"><span class="ic tint-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 5.25 13.5h6L10.5 21l8.25-10.5h-6z"/></svg></span>SOAR playbooks (scenarios A–E) <span class="num bg-purple push">06</span></div>
       <table>
+        <tbody>
         <tr><td>PB-01</td><td>EC2 isolate: NACL deny, quarantine SG, EBS snapshot</td></tr>
         <tr><td>PB-02</td><td>IAM access-key + session revoke</td></tr>
         <tr><td>PB-03</td><td>S3 Block Public Access restore + pre-state evidence</td></tr>
         <tr><td>PB-04</td><td>ECS task stop + redeploy (no eradication)</td></tr>
         <tr><td>PB-05</td><td>WAF IP block, corroborated, 24 h auto-expiry</td></tr>
+        </tbody>
       </table>
     </div>
     <div class="card mttc" data-box="mttc">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><div class="label" style="color:var(--orange)">MTTC target</div><div class="f">containedAt − eventTime</div></div>
+      <div class="row-between">
+        <div><div class="label fg-orange">MTTC target</div><div class="f">containedAt − eventTime</div></div>
         <div class="big">&lt; 60 s</div>
       </div>
-      <div style="font-size:8.4px;color:var(--ink2);margin-top:3px">A <b>target</b>, not yet measured on AWS: M3/M4 runs pending the first lab apply</div>
+      <div class="note mt3">A <b>target</b>, not yet measured on AWS: M3/M4 runs pending the first lab apply</div>
     </div>
   </div>
 </section>
@@ -257,32 +301,32 @@
 <!-- ============ ROW 3: TIMELINE + VERIFICATION ============ -->
 <section class="row3">
   <div class="card tl" data-box="timeline">
-    <div class="h"><span class="ic" style="background:rgba(37,99,235,.1);color:var(--blue2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.5V12l3 1.5"/></svg></span>Development timeline (Oct 2026, each phase independently audited) <span class="num" style="background:var(--blue2);margin-left:auto">07</span></div>
+    <div class="h"><span class="ic tint-blue2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.5V12l3 1.5"/></svg></span>Development timeline (Oct 2026, each phase independently audited) <span class="num bg-blue2 push">07</span></div>
     <div class="steps">
-      <div class="step"><div class="dot" style="background:#1e3a8a">A</div><div class="d">8–14 Oct</div><div class="n">Design &amp; scaffold</div><div class="w">review, IaC scaffold, CI fix</div></div>
-      <div class="step"><div class="dot" style="background:#2563eb">B</div><div class="d">14 Oct · PR #1</div><div class="n">SOAR engine</div><div class="w">guard, PB-01..03</div></div>
-      <div class="step"><div class="dot" style="background:#4f46e5">C</div><div class="d">14 Oct · PR #2</div><div class="n">Detection</div><div class="w">Athena hunting, attack sims</div></div>
-      <div class="step"><div class="dot" style="background:#6d28d9">D</div><div class="d">16 Oct · PR #3</div><div class="n">Edge &amp; identity</div><div class="w">Cognito, WAF, PB-04/05</div></div>
-      <div class="step"><div class="dot" style="background:#0e7490">E</div><div class="d">16–17 Oct · PR #4</div><div class="n">App, SOC &amp; GRC</div><div class="w">docs-api, SPA, local stack</div></div>
-      <div class="step"><div class="dot" style="background:#0891b2">F</div><div class="d">17 Oct · PR #5</div><div class="n">Capstone QA</div><div class="w">verify-all, reports, demo</div></div>
+      <div class="step"><div class="dot dot-a">A</div><div class="d">8–14 Oct</div><div class="n">Design &amp; scaffold</div><div class="w">review, IaC scaffold, CI fix</div></div>
+      <div class="step"><div class="dot dot-b">B</div><div class="d">14 Oct · PR #1</div><div class="n">SOAR engine</div><div class="w">guard, PB-01..03</div></div>
+      <div class="step"><div class="dot dot-c">C</div><div class="d">14 Oct · PR #2</div><div class="n">Detection</div><div class="w">Athena hunting, attack sims</div></div>
+      <div class="step"><div class="dot dot-d">D</div><div class="d">16 Oct · PR #3</div><div class="n">Edge &amp; identity</div><div class="w">Cognito, WAF, PB-04/05</div></div>
+      <div class="step"><div class="dot dot-e">E</div><div class="d">16–17 Oct · PR #4</div><div class="n">App, SOC &amp; GRC</div><div class="w">docs-api, SPA, local stack</div></div>
+      <div class="step"><div class="dot dot-f">F</div><div class="d">17 Oct · PR #5</div><div class="n">Capstone QA</div><div class="w">verify-all, reports, demo</div></div>
     </div>
   </div>
   <div class="card ver" data-box="verify">
-    <div class="h"><span class="ic" style="background:rgba(5,150,105,.1);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75 9.75 18 19.5 6"/></svg></span>Verification · <span class="mono" style="font-size:9.5px;font-weight:600">make verify-all</span> · 17 Oct <span class="num" style="background:var(--green);margin-left:auto">08</span></div>
+    <div class="h"><span class="ic tint-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75 9.75 18 19.5 6"/></svg></span>Verification · <span class="mono mono-sm">make verify-all</span> · 17 Oct <span class="num bg-green push">08</span></div>
     <div class="kpis">
-      <div class="kpi"><div class="v" style="color:var(--blue2)">711</div><div class="l">pytest (SOAR), 97.6 % coverage</div></div>
-      <div class="kpi"><div class="v" style="color:var(--purple)">110</div><div class="l">Terraform tests passed</div></div>
-      <div class="kpi"><div class="v" style="color:var(--cyan)">353</div><div class="l">Jest 290 + Vitest 63 app tests</div></div>
-      <div class="kpi"><div class="v" style="color:var(--green)">0</div><div class="l">Checkov failures (953 + 202 passed)</div></div>
+      <div class="kpi"><div class="v fg-blue2">711</div><div class="l">pytest (SOAR), 97.6 % coverage</div></div>
+      <div class="kpi"><div class="v fg-purple">110</div><div class="l">Terraform tests passed</div></div>
+      <div class="kpi"><div class="v fg-cyan">353</div><div class="l">Jest 290 + Vitest 63 app tests</div></div>
+      <div class="kpi"><div class="v fg-green">0</div><div class="l">Checkov failures (953 + 202 passed)</div></div>
     </div>
-    <div style="font-size:8.4px;color:var(--ink2);margin-top:5px">local-smoke 8/8 · gitleaks: no leaks · CI green on PRs #1–#5, scans really passed</div>
+    <div class="note mt5">local-smoke 8/8 · gitleaks: no leaks · CI green on PRs #1–#5, scans really passed</div>
   </div>
 </section>
 
 <!-- ============ ROW 4: STACK + OUTCOMES + NEXT ============ -->
 <section class="row4">
   <div class="card" data-box="stack">
-    <div class="h"><span class="ic" style="background:rgba(30,58,138,.1);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h15v6h-15zM4.5 13.5h15v6h-15zM7.5 7.5h.01M7.5 16.5h.01"/></svg></span>Technology stack <span class="num" style="background:var(--blue);margin-left:auto">09</span></div>
+    <div class="h"><span class="ic tint-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h15v6h-15zM4.5 13.5h15v6h-15zM7.5 7.5h.01M7.5 16.5h.01"/></svg></span>Technology stack <span class="num bg-blue push">09</span></div>
     <div class="badges">
       <span class="bd aws">GuardDuty</span><span class="bd aws">Step Functions</span><span class="bd aws">Lambda</span><span class="bd aws">EventBridge</span><span class="bd aws">ECS Fargate</span><span class="bd aws">API Gateway</span><span class="bd aws">CloudFront + WAF</span><span class="bd aws">Cognito</span><span class="bd aws">DynamoDB</span><span class="bd aws">S3</span><span class="bd aws">KMS</span><span class="bd aws">Athena</span>
       <span class="bd iac">Terraform</span><span class="bd iac">GitHub Actions</span>
@@ -291,16 +335,16 @@
     </div>
   </div>
   <div class="card" data-box="outcomes">
-    <div class="h"><span class="ic" style="background:rgba(5,150,105,.1);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h6.75L18.75 8.7V20.25H7zM13.5 3.75V9h5.25M9.75 13.5h5.25M9.75 16.5h3.75"/></svg></span>Project outcomes <span class="num" style="background:var(--green);margin-left:auto">10</span></div>
+    <div class="h"><span class="ic tint-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h6.75L18.75 8.7V20.25H7zM13.5 3.75V9h5.25M9.75 13.5h5.25M9.75 16.5h3.75"/></svg></span>Project outcomes <span class="num bg-green push">10</span></div>
     <div class="out">
       <div>Web app + docs-api</div><div>SOAR guard + 5 playbooks</div>
-      <div>Terraform: 9 modules</div><div>CI pipeline, 7 checks</div>
+      <div>Terraform: 9 modules</div><div>CI pipeline: 8 gate jobs</div>
       <div>7 report chapters, 6 ADRs</div><div>Demo runbook + deck</div>
     </div>
   </div>
   <div class="card" data-box="next">
-    <div class="h"><span class="ic" style="background:rgba(234,88,12,.1);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>Next <span class="num" style="background:var(--orange);margin-left:auto">11</span></div>
-    <ul class="k" style="margin-top:4px">
+    <div class="h"><span class="ic tint-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>Next <span class="num bg-orange push">11</span></div>
+    <ul class="k mt4">
       <li><b>First lab apply</b> → measure MTTC on AWS</li>
       <li>Enforce gates + branch protection</li>
       <li>Multi-account; IAM-level tenant isolation</li>
