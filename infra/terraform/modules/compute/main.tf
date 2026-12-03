@@ -109,11 +109,14 @@ resource "aws_ecr_lifecycle_policy" "app" {
       },
       {
         rulePriority = 2
-        description  = "Keep the 20 most recent images"
+        # Deploys are by digest and manual: a small count could expire the
+        # running image, and then any new task (PB-04 forceNewDeployment,
+        # scale-out, rollback) fails to pull (December audit F-2).
+        description = "Keep the 200 most recent images"
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
-          countNumber = 20
+          countNumber = 200
         }
         action = { type = "expire" }
       },
