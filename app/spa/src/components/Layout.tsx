@@ -10,6 +10,7 @@ const LINKS: { to: string; label: string; need?: Permission }[] = [
   { to: "/onboarding", label: "Agreements", need: "agreement:read" },
   { to: "/grc", label: "GRC hub", need: "grc:read" },
   { to: "/soc", label: "SOC", need: "soc:read" },
+  { to: "/soc/audit", label: "Platform audit", need: "soc:read" },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -21,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <span className="font-semibold text-indigo-800">CloudShield</span>
           <nav aria-label="Main" className="flex flex-wrap gap-1">
             {LINKS.filter((l) => !l.need || can(l.need)).map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.to === "/"} className={({ isActive }) => `rounded px-2 py-1 text-sm ${isActive ? "bg-indigo-50 font-medium text-indigo-900" : "text-slate-700 hover:bg-slate-100"}`}>
+              <NavLink key={l.to} to={l.to} end={l.to === "/" || l.to === "/soc"} className={({ isActive }) => `rounded px-2 py-1 text-sm ${isActive ? "bg-indigo-50 font-medium text-indigo-900" : "text-slate-700 hover:bg-slate-100"}`}>
                 {l.label}
               </NavLink>
             ))}
