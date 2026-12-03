@@ -4,7 +4,7 @@
 
 A multi-tenant document API on AWS has two defensive loops around it:
 
-- **Shift-left:** a GitHub Actions pipeline with six security gates.
+- **Shift-left:** a GitHub Actions pipeline with six security gates (secrets, SAST, SCA, IaC, image, DAST) plus the `soar` and `app` correctness gates.
 - **Shift-right:** GuardDuty → EventBridge → Step Functions `cs-ir-router` → Lambda playbooks. These are designed to contain an incident automatically within a 60 s target (MTTC, defined in [ADR-0002 §3](docs/adr/0002-module-map-and-scaffold-strategy.md); **not yet measured on AWS**, because nothing has been applied yet) and capture forensic evidence afterwards. Containment is automated; eradication stays human-gated.
 
 > **New here? Start with [docs/HANDOFF.md](docs/HANDOFF.md).**
@@ -29,7 +29,7 @@ A multi-tenant document API on AWS has two defensive loops around it:
 
 ```
 .github/
-  workflows/ci.yml               6 security gates + terraform validate/test + plan via OIDC
+  workflows/ci.yml               8 gate jobs (6 security + soar + app), optional app-smoke, terraform plan via OIDC
   CODEOWNERS · dependabot.yml · pull_request_template.md
 infra/terraform/
   bootstrap/                     run once: state bucket, GitHub OIDC + plan role, budget, guardrails
@@ -47,6 +47,7 @@ infra/terraform/
     edge/          TB1           [flag] CloudFront + SPA bucket, CloudFront and regional WAF,
                                  PB-05 IP sets, REST API + VPC Link + Cognito authorizer
     detection/     TB5           GuardDuty, CloudTrail, Config, Athena/Glue (+ waf_logs)
+    lab-targets/   TB5           [flag] scenario B/C targets: honeytoken IAM user, *-lab-exposure bucket
     */tests/                     offline `terraform test` suites (mocked AWS provider)
   environments/dev/              composes the modules — one banner per owner
 app/            S2 — Phase E application (ADR-0006)
@@ -58,7 +59,7 @@ app/            S2 — Phase E application (ADR-0006)
 docker-compose.local.yml         local stack: moto, local IdP, seed, docs-api, SPA (http://localhost:3000)
 soar/           S3 — safety guard + playbook code (handler contract in soar/README.md)
 detection/      S3 — Athena hunt queries
-attack-sim/     S3 — scenario A–C scripts
+attack-sim/     S3 — R4 safety rules for the sims (the sims live in soar/sims/)
 scripts/gate-selftest.sh         proves each CI gate trips on a seeded bad input
 docs/adr/       architecture decision records
 ```
@@ -131,7 +132,7 @@ terraform plan -out=tfplan
 terraform apply tfplan
 ```
 
-With every flag at its default, this creates the network, log archive, ECR repository, empty ECS cluster, data tables and bucket, and the SOAR baseline. **No** service, EC2 instance, Lambda or state machine is created.
+With every flag at its default, this creates the network, log archive, ECR repository, empty ECS cluster, data tables and bucket, the Cognito user pool, the SOAR baseline and the `detection` baseline (GuardDuty detector, multi-region CloudTrail with S3 data events, AWS Config with two rules, the Athena workgroup and Glue catalog). **No** service, EC2 instance, Lambda or state machine is created.
 
 Steady-state cost is about **US$33/month for the NAT gateway plus about US$5/month for the 5 KMS keys created by default** (compute, data, log archive, SOAR, Athena results; edge adds one more when enabled, and bootstrap has its own state key), with small log and S3 charges on top. Destroy the environment when you're not working:
 
@@ -163,11 +164,7 @@ Leave `bootstrap/` up: it costs cents.
 | ECR `DescribeImageScanFindings` | free | with the service |
 | Local stack (moto, Apache-2.0) | $0, no LocalStack licence | local |
 
-**GuardDuty must be enabled** for the SOAR rule to receive anything. Until the `detection` module exists, run:
-
-```bash
-aws guardduty create-detector --enable
-```
+**GuardDuty** is enabled by `modules/detection` (`manage_guardduty_detector = true`), and the SOAR rule receives its findings. A region holds only one detector: if the account already has one, import it or set the flag to `false` before the first apply ([detection/README.md](detection/README.md#guardduty-one-detector-per-region)). Do not run `aws guardduty create-detector` first, or `terraform apply` fails.
 
 ### 3. Wire up GitHub (repo admin)
 
@@ -275,13 +272,13 @@ Details are in ADR-0002 §3.
 | 7 | One account has weaker isolation than the designed Security account. | Accepted (ADR-0001). |
 | 8 | The plan role uses `ReadOnlyAccess`. | Accepted for now. Replace it in Sprint 3. |
 | 9 | There is no apply role yet. | Deliberate. Add one behind a GitHub Environment with reviewers. |
-| 10 | **The PB-01 security-group swap does not cut connections that are already open** (security groups are stateful). | Open: an S3 code item (see `soar/README.md`). |
+| 10 | **The PB-01 security-group swap does not cut connections that are already open** (security groups are stateful). | Handled (ADR-0003): a deny-all on the dedicated worker-tier NACL. Residual: DNS through the Resolver is not filtered (follow-up: DNS Firewall). |
 | 11 | **Tenant isolation is enforced in the API, not by IAM.** | Accepted. Stretch goal: STS session tags with `dynamodb:LeadingKeys` (ADR-0002 §5). |
 | 12 | **PB-03 is bounded by bucket-name prefix, not tag**, because S3 bucket actions don't reliably support tag conditions. | Accepted. The scenario C bucket must be named `cloudshield-dev-*`. |
 | 13 | **Synthetic GuardDuty sample findings conflict with the safety guard.** | Resolved: they pass only in dry-run. Real MTTC comes from scenarios A–C. |
 | 14 | **The ZAP gate could never fail** (it ran with `-I` and had no FAIL rules). | Fixed: security-header rules are now FAIL. |
 | 15 | **The audit table is insert-only by convention only**, because IAM can't force `attribute_not_exists` on PutItem. | Mitigated: no Update or Delete permission, the app's conditional write, the table stream as tamper evidence, and PITR. |
-| 16 | **No compensating control yet for the missing S3 access logs** on the documents and evidence buckets. CloudTrail S3 data events arrive with `detection`. | Open: an S3 item, Sprint 2. |
+| 16 | **No S3 access logs** on the documents and evidence buckets. | Handled (Phase C): CloudTrail S3 data events on both buckets (`modules/detection/cloudtrail.tf`). Delivery not yet verified on AWS. |
 | 17 | **Account Lambda quota.** New accounts (limit 10) reject reserved concurrency. | Default is unreserved; set 5 once `get-account-settings` shows ≥ 120. |
 
 ### Independent audit (8 Oct 2026)
@@ -309,5 +306,6 @@ An independent review agent audited commit `ea39d48` and returned **PASS WITH FI
 - [ ] **S1:** apply `bootstrap/` and `environments/dev`, invite collaborators, set variables and branch protection, run `scripts/gate-selftest.sh`, then set `ENFORCE_GATES=true`.
 - [x] **S1:** `edge` module: REST API Gateway + VPC Link → `module.compute.nlb_arn`, WAF ×2, CloudFront. ECR push role (OIDC, `main` only, push by digest). Phase D; verify-on-apply items in ADR-0004.
 - [x] **S2:** `app/openapi.yaml`, `app/docs-api/`, `app/spa/` (portal, SOC dashboard, GRC hub) and the local compose stack. Phase E; verify-on-apply items in ADR-0006 and HANDOFF §13.
-- [ ] **S3:** `soar/safety_guard` with pytest **first**, then PB-01, then build the zip and set `soar_playbook_package` with `soar_dry_run=true`. Run scenario A, then flip dry-run off.
-- [ ] **S3:** `detection` module: GuardDuty detector, CloudTrail with S3 data events, Glue tables, an Athena workgroup with a scan cap, and Config rules.
+- [x] **S3:** `soar/safety_guard` with pytest **first**, then PB-01…PB-05 (HANDOFF §10–§12).
+- [ ] **S3 (first lab apply):** build the zip, set `soar_playbook_package` with `soar_dry_run=true`, run scenario A, then flip dry-run off.
+- [x] **S3:** `detection` module: GuardDuty detector, CloudTrail with S3 data events, Glue tables, an Athena workgroup with a scan cap, and Config rules (HANDOFF §11).
