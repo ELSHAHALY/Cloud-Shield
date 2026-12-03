@@ -1,23 +1,24 @@
 // Chain of custody (plan §12): recorded vs recomputed SHA-256, Object Lock as
 // found, and the IR report download (fetch with bearer → Blob → <a download>).
 // Markdown is never rendered.
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ApiClient } from "../api/client";
 import type { EvidenceVerification } from "../api/types";
 import { Card, Chip, ErrorBox } from "../components/ui";
 
 function Hash({ value, label }: { value: string | null; label: string }) {
   const [full, setFull] = useState(false);
+  const id = useId();
   if (!value) return <span className="font-mono text-xs">—</span>;
   return (
     <span className="inline-flex items-center gap-1">
-      <code className="break-all font-mono text-xs" aria-label={`${label} ${value}`}>
+      <code id={id} className="break-all font-mono text-xs" title={`${label} SHA-256 ${value}`}>
         {full ? value : `${value.slice(0, 12)}…`}
       </code>
-      <button type="button" className="text-xs text-indigo-700 underline" onClick={() => setFull((f) => !f)}>
+      <button type="button" className="text-xs text-indigo-700 underline" aria-describedby={id} onClick={() => setFull((f) => !f)}>
         {full ? "Shorten" : "Full hash"}
       </button>
-      <button type="button" className="text-xs text-indigo-700 underline" onClick={() => void navigator.clipboard?.writeText(value)}>
+      <button type="button" className="text-xs text-indigo-700 underline" aria-describedby={id} onClick={() => void navigator.clipboard?.writeText(value).catch(() => undefined)}>
         Copy
       </button>
     </span>

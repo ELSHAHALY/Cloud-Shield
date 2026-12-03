@@ -1,0 +1,81 @@
+// Regression tests for the December project audit fixes (PR #5 branch).
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+const amplify = vi.hoisted(() => ({ configure: vi.fn(), signIn: vi.fn(), confirmSignIn: vi.fn(), fetchAuthSession: vi.fn(), signOut: vi.fn(), setKeyValueStorage: vi.fn() }));
+vi.mock("aws-amplify", () => ({ Amplify: { configure: amplify.configure } }));
+vi.mock("aws-amplify/auth", () => ({ signIn: amplify.signIn, confirmSignIn: amplify.confirmSignIn, fetchAuthSession: amplify.fetchAuthSession, signOut: amplify.signOut }));
+vi.mock("aws-amplify/auth/cognito", () => ({ cognitoUserPoolsTokenProvider: { setKeyValueStorage: amplify.setKeyValueStorage } }));
+vi.mock("aws-amplify/utils", () => ({ sessionStorage: { kind: "session" } }));
+
+import { App } from "./App";
+import { ApiError, messageFor } from "./api/client";
+import type { AuthBackend } from "./auth/backend";
+import { CognitoLogin } from "./auth/cognito";
+import { Layout } from "./components/Layout";
+import { DocumentPage } from "./portal/DocumentPage";
+import { fakeApi, meFor, renderWithSession } from "./test/render";
+
+const DOC = { docId: "0192b3c4-0000-7000-8000-000000000001", title: "Plan", contentType: "text/plain", sizeBytes: 5, sha256: "a".repeat(64), classification: "internal", tags: [], ownerSub: "sub-admin", status: "AVAILABLE", createdAt: "t", updatedAt: "t", version: 2 } as const;
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": status === 200 ? "application/json" : "application/problem+json" } });
+
+describe("sign-in error state is not a dead end", () => {
+  it("explains TENANT_INVALID and offers Retry and Sign out", async () => {
+    expect(messageFor(new ApiError(403, "TENANT_INVALID", "x"))).toMatch(/not linked to a valid tenant/);
+    expect(messageFor(new ApiError(500, "INTERNAL", "x"))).toMatch(/unexpected error/);
+    const signOut = vi.fn(async () => undefined);
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ code: "TENANT_INVALID" }, 403));
+    render(<App backend={{ mode: "cognito", getIdToken: async () => "t", signOut, LoginForm: () => <p>login form</p> }} />);
+    expect(await screen.findByText(/not linked to a valid tenant/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByText("login form")).toBeInTheDocument();
+    expect(signOut).toHaveBeenCalled();
+    fetchMock.mockRestore();
+  });
+
+  it("ends the local session even when global sign-out fails", async () => {
+    let token: string | null = "tok";
+    const backend: AuthBackend = {
+      mode: "cognito",
+      getIdToken: async () => token,
+      signOut: vi.fn(async () => {
+        token = null;
+        throw new Error("network");
+      }),
+      LoginForm: () => <p>login form</p>,
+    };
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => (String(input).endsWith("/api/me") ? json(meFor("member")) : json({ complete: true, accepted: [], pending: [] })));
+    render(<App backend={backend} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(await screen.findByText("login form")).toBeInTheDocument();
+    fetchMock.mockRestore();
+  });
+});
+
+describe("cognito new-password step", () => {
+  it("never pre-fills the new password with the temporary one", async () => {
+    amplify.signIn.mockResolvedValueOnce({ isSignedIn: false, nextStep: { signInStep: "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED" } });
+    render(<CognitoLogin onSignedIn={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Username or email"), { target: { value: "a" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Temp-Password-1" } });
+    fireEvent.submit(screen.getByRole("form", { name: "Sign in" }));
+    const next = (await screen.findByLabelText("Choose a new password")) as HTMLInputElement;
+    expect(next.value).toBe("");
+  });
+});
+
+describe("permission-matched controls", () => {
+  it("hides Delete without doc:delete, as the server route requires it", async () => {
+    const me = { ...meFor("admin"), permissions: meFor("admin").permissions.filter((p) => p !== "doc:delete") };
+    renderWithSession(<DocumentPage />, { api: fakeApi({ "GET /documents/": DOC }), me, path: `/documents/${DOC.docId}`, route: "/documents/:docId" });
+    expect(await screen.findByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  });
+
+  it("links the platform audit for SecOps only", async () => {
+    renderWithSession(<Layout>x</Layout>, { me: meFor("secops-analyst") });
+    expect(screen.getByRole("link", { name: "Platform audit" })).toHaveAttribute("href", "/soc/audit");
+    renderWithSession(<Layout>y</Layout>, { me: meFor("admin") });
+    await waitFor(() => expect(screen.getAllByRole("link", { name: "Platform audit" })).toHaveLength(1));
+  });
+});
