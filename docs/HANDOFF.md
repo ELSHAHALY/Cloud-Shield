@@ -12,11 +12,11 @@ This file records everything done so far, every decision made, what is proven, w
 | Area | State |
 |---|---|
 | Design (Phase 3) | Reviewed. Sound, with gaps documented (§3). |
-| Repo scaffold | **Done.** CI, bootstrap, 5 Terraform modules, tests, docs. |
+| Repo scaffold | **Done.** CI, bootstrap, 9 Terraform modules (5 at the 8 Oct scaffold), tests, docs. |
 | Independent security audit | **Done.** PASS WITH FIXES; all major findings fixed. |
 | Pushed to GitHub | **Yes** (14 Oct, `1019669`). History restarts there: the zip carried no `.git`. |
 | Deployed to AWS | **No.** Nothing has been applied. |
-| `terraform validate` / `test` | **Pass locally** (TF 1.16.5, §10). The first CI run failed `terraform test`; fixed on `fix/ci-terraform-test-mocks`. |
+| `terraform validate` / `test` | **Pass:** validate 11/11, test 110/110 (`make verify-all` at `b287a39`, §14); CI green on PR #5. (The first CI run on 14 Oct failed `terraform test`; fixed on `fix/ci-terraform-test-mocks`, §10.) |
 | App code (S2) | **Built and audited** on `feat/s2-app-soc-ui-grc` (PR #4, §13): docs-api, SPA (portal + SOC + GRC hub), local compose. Not deployed. |
 | SOAR Lambda code (S3) | **Built and audited** on `feat/s3-soar-playbooks` (§10). Still switched off: no package uploaded, dry-run on. |
 | Capstone deliverables (Phase F) | **Written** (§14): reports 01–07 in `docs/reports/`, the live demo runbook, a 20-slide deck outline, `make verify-all` and the cutover runbook. |
@@ -117,7 +117,7 @@ Of the minor findings, these were fixed: the Lambda concurrency default is now u
 | 13 | Sample findings conflict with the safety guard | Resolved: dry-run only |
 | 14 | The ZAP gate could never fail | Fixed: header rules set to FAIL |
 | 15 | Audit table is insert-only by convention only | Mitigated: no Update/Delete permission, conditional write, stream, PITR |
-| 16 | No S3 access logs on the documents and evidence buckets | **Open (S3):** CloudTrail data events come with `detection` |
+| 16 | No S3 access logs on the documents and evidence buckets | **Handled (Phase C, §11):** CloudTrail S3 data events on both buckets (`modules/detection/cloudtrail.tf`); delivery not yet verified on AWS |
 | 17 | New-account Lambda quota rejects reserved concurrency | Default unreserved |
 
 ---
@@ -140,6 +140,8 @@ Of the minor findings, these were fixed: the Lambda concurrency default is now u
 
 ## 5. Verification record (what is actually proven)
 
+> **Dated record:** this section is the 8 Oct scaffold verification. Current results are in §14 "Proof" (e.g. the state machine now has 20 states, 23 with PB-04 and PB-05 on; chapter 03 §9).
+
 | Check | Result |
 |---|---|
 | Checkov | ✅ 540 passed / 0 failed / 52 skips, each with a reason |
@@ -157,6 +159,8 @@ Of the minor findings, these were fixed: the Lambda concurrency default is now u
 
 ## 6. Next actions
 
+> **Dated list (8 Oct scaffold).** Most build items below are done (§10–§14); the current next steps are §14 "Next" and the cutover runbook. Two items were corrected in place because following them now would break things.
+
 ### Everyone, first
 
 - [ ] **G1:** get the written ministry waiver for the 3-person team, or add a 4th member. Nothing else matters if the submission is invalid.
@@ -168,9 +172,9 @@ Of the minor findings, these were fixed: the Lambda concurrency default is now u
 - [ ] Invite @YasseenAbdelghany and @ahklsfg as collaborators with **Write** access.
 - [ ] Watch the first CI run; this is where `validate` and `test` run for the first time. Fix anything red.
 - [ ] `bootstrap/`: `terraform apply`. Back up its local state. Confirm the budget emails.
-- [ ] `environments/dev`: `terraform apply`. Then run `aws guardduty create-detector --enable`.
+- [ ] `environments/dev`: `terraform apply`. GuardDuty is created by `modules/detection`; do **not** run `aws guardduty create-detector` (a region holds one detector, so a second create breaks the apply; see detection/README.md).
 - [ ] Set the repo variables `AWS_PLAN_ROLE_ARN`, `TF_STATE_BUCKET`, `TF_STATE_KMS_KEY_ARN` and `AWS_REGION`.
-- [ ] Branch protection on `main`: 2 approvals, Code Owner review, the 5 gate checks required, no force push.
+- [ ] Branch protection on `main`: 2 approvals, Code Owner review, the 7 gate checks required (secrets, sast, sca, iac, soar, app, image), no force push: apply it last, per `docs/runbooks/final-merge-and-cutover.md` §4.
 - [ ] Run `scripts/gate-selftest.sh all` on a laptop with Docker. Every gate must show ✓. Then set `ENFORCE_GATES=true`.
 - [ ] Build the `edge` module: REST API Gateway + VPC Link → `module.compute.nlb_arn`, WAF ×2, CloudFront. Add an ECR push role (OIDC, `main` only, push by digest).
 
@@ -205,11 +209,11 @@ cd ../environments/dev
 cp backend.hcl.example backend.hcl && cp terraform.tfvars.example terraform.tfvars
 terraform init -backend-config=backend.hcl && terraform plan -out=tfplan && terraform apply tfplan
 
-# Stop paying when idle (~$37/month otherwise)
+# Stop paying when idle (~US$38/month otherwise: NAT ~$33 + 5 KMS keys ~$5, plus usage; README, ch01 §1.8)
 terraform destroy
 ```
 
-### Feature flags (`environments/dev` variables, all off by default)
+### Feature flags (`environments/dev` variables; the complete list with defaults is the README "Feature flags" table)
 
 | Variable | Turns on |
 |---|---|
@@ -400,7 +404,7 @@ Branch `feat/s1-s2-edge-identity-waf` (stacked on #2). Plan: `docs/plans/s1-s2-e
 ### Proven locally (Windows, CI-pinned versions)
 
 - ruff clean; pytest **622** passed, coverage **97.45 %** (gate 95 %).
-- `terraform fmt` clean; `validate` in bootstrap, dev and all 10 modules; `terraform test` **84/84** (compute 12, data 2, detection 14, edge 11, identity 8, lab-targets 1, log-archive 3, soar 33).
+- `terraform fmt` clean; `validate` in bootstrap, dev and all 9 modules (erratum: this said 10); `terraform test` **84/84** (compute 12, data 2, detection 14, edge 11, identity 8, lab-targets 1, log-archive 3, soar 33).
 - Checkov 3.3.26: **922 passed, 0 failed** (117 skips, each with a reason). Gitleaks: no leaks. actionlint clean. Lambda zip deterministic (`core`, `notifier`, `playbooks`, `safety_guard`).
 
 **Not proven:** Semgrep (Windows) → PR #3 CI; nothing applied to AWS. The verify-on-first-apply list is in ADR-0004 §9 / ADR-0005 (ECS condition keys, `ListTasks` resource type, WAF alarm dimensions for CLOUDFRONT scope, rate-key listing on a scoped rule, bus Deny vs an admin, KMS on the new DynamoDB tables, `CloudFront-Viewer-Address` forwarding, webhook delivery, the Messages API request).
@@ -590,5 +594,5 @@ Only one WARN: ruff 0.16.8 against the CI pin 0.17.0. Semgrep, Trivy and ZAP are
    - the A/B/C replay tests check the exit code but not the status string;
    - A-recon has no dedicated replay-local test;
    - the data module's audit PutItem statement still has the sid `AuditAppendOnly` (the wording only; the behaviour is insert-only by convention);
-   - query 04's header still names `RateLimitPerIp` as the harvester feed (now `SoarApiRateLimit`);
-   - the `gate-selftest.sh dockerfile` seed has no recorded result.
+   - ~~query 04's header still names `RateLimitPerIp` as the harvester feed~~ fixed in the December audit (it is `SoarApiRateLimit`);
+   - the `gate-selftest.sh dockerfile` seed tripped in the sandbox (`e240dc2`, Proof above); re-run it with `gate-selftest.sh all` on S1's machine before `ENFORCE_GATES=true`.
