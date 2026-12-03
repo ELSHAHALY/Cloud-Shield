@@ -250,8 +250,9 @@ run "task_definition_env_has_posture_keys_and_passes_config_through" {
       DOCUMENTS_TABLE     = "cs-test-documents"
       APP_IMAGE           = "example.dkr.ecr.us-east-1.amazonaws.com/cs-test/docs-api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
       ECR_REPOSITORY_NAME = "cs-test/docs-api"
+      PORT                = "3000"
     }
-    error_message = "The module injects APP_IMAGE (= container_image, overriding any input) and ECR_REPOSITORY_NAME; other keys pass through."
+    error_message = "The module injects APP_IMAGE (= container_image, overriding any input), ECR_REPOSITORY_NAME and PORT (= app_port); other keys pass through."
   }
   assert {
     condition     = output.ecr_repository_name == "cs-test/docs-api"
@@ -278,7 +279,7 @@ run "filter_drops_local_mode_keys" {
   }
 
   assert {
-    condition     = sort(keys(local.container_environment)) == sort(["APP_IMAGE", "DOCUMENTS_TABLE", "ECR_REPOSITORY_NAME"])
+    condition     = sort(keys(local.container_environment)) == sort(["APP_IMAGE", "DOCUMENTS_TABLE", "ECR_REPOSITORY_NAME", "PORT"])
     error_message = "CLOUDSHIELD_ENV other than aws, AUTH_LOCAL_*, AWS_ENDPOINT_URL and S3_PUBLIC_ENDPOINT are filtered out (D22)."
   }
   assert {

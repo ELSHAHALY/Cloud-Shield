@@ -27,13 +27,18 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Only superseded PR runs are cancelled: a push run on main is never cut off
+  # mid-scan or mid-push by the next merge (December audit S-3).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   TF_VERSION: "1.16.5"
   GITLEAKS_VERSION: "8.30.1"
   SEMGREP_VERSION: "1.180.0"
-  TRIVY_IMAGE: "aquasec/trivy:0.75.0"
+  # Digest-pinned (December audit F-1): the image job mounts the Docker socket
+  # and later pushes to ECR, so a re-pointed tag must not be able to run here.
+  TRIVY_IMAGE: "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa"
+  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
   CHECKOV_VERSION: "3.3.26"
   APP_DIR: ${{ vars.APP_DIR || 'app/docs-api' }}
   # Phase E D2: the docs-api image is built with context app/ so the contract
@@ -613,7 +618,7 @@ jobs:
           STAGING_URL: ${{ vars.STAGING_URL }}
         run: |
           mkdir -p zap && cp .zap/rules.tsv zap/ && chmod -R 777 zap
-          docker run --rm -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
             zap-baseline.py -t "$STAGING_URL" -c rules.tsv -I -m 1 -r zap-report.html
 
       - name: Upload ZAP report
