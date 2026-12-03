@@ -46,8 +46,9 @@ export function DocumentsPage() {
       .catch(setError);
   }
 
-  async function submit(e: FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!file) return;
     setBusy(true);
     setError(null);
@@ -59,8 +60,11 @@ export function DocumentsPage() {
       setFile(null);
       setTitle("");
       setTags("");
+      form.reset(); // clears the uncontrolled file input, which still showed the old name
       setReload((n) => n + 1);
     } catch (err) {
+      // The metadata step may have succeeded before the bytes failed: show the pending row.
+      setReload((n) => n + 1);
       if (err instanceof Error && err.message === "UNSUPPORTED_TYPE") setNotice("Only PDF, text, PNG, JPEG and DOCX files are accepted.");
       else setError(err);
     } finally {
