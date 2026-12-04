@@ -8,9 +8,10 @@
 -- Usage: PREPARE h04 FROM <this>; EXECUTE h04 USING '2026/10/16/09/00', '2026/10/16/11/00'
 -- Expected: one row per client IP / web ACL / terminating rule / action for
 --   every request that was not simply allowed, busiest first:
---   * RateLimitPerIp rows = the per-IP rate limit answering 429; the
---     rate_limited_keys column shows the IPs WAF was limiting (what the
---     PB-05 harvester publishes).
+--   * SoarApiRateLimit rows = the /api/*-scoped rate rule, the only PB-05
+--     feed (the harvester publishes its managed keys); RateLimitPerIp rows =
+--     the site-wide 429, never harvested (audit A2). The rate_limited_keys
+--     column aggregates the keys of every rate-based rule.
 --   * soar_block_hits > 0 = requests stopped by the SoarBlockedIps rule,
 --     i.e. the PB-05 block list taking effect at the edge.
 --   * OriginVerify rows (regional ACL, waf_region = the API's region) =

@@ -120,6 +120,8 @@ export function messageFor(err: unknown): string {
     INTEGRITY_MISMATCH: "The uploaded bytes did not match their checksum. Try again.",
     RATE_LIMITED: "Too many requests. Wait a moment.",
     SERVICE_UNAVAILABLE: "This part of the service is unavailable right now.",
+    TENANT_INVALID: "Your account is not linked to a valid tenant. Ask your administrator to check your tenant assignment.",
+    INTERNAL: "The server hit an unexpected error. Try again later.",
   };
   return (text[err.code] ?? "Something went wrong.") + ref;
 }

@@ -93,9 +93,11 @@ export function DocumentPage() {
             <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-sm text-white">
               Save
             </button>
-            <button type="button" onClick={() => void remove()} className="rounded border border-red-300 px-3 py-1 text-sm text-red-800">
-              Delete
-            </button>
+            {can("doc:delete") && (
+              <button type="button" onClick={() => void remove()} className="rounded border border-red-300 px-3 py-1 text-sm text-red-800">
+                Delete
+              </button>
+            )}
           </form>
         </Card>
       )}
