@@ -47,6 +47,9 @@ function Shell({ backend }: { backend: AuthBackend }) {
       createApiClient({
         getToken: (force) => backend.getIdToken(force),
         onUnauthenticated: () => {
+          // The server rejected the token: drop the IdP session too, or the
+          // login form would fail with "already signed in".
+          void backend.signOut().catch(() => undefined);
           setMe(null);
           setState("signed-out");
         },
@@ -94,10 +97,15 @@ function Shell({ backend }: { backend: AuthBackend }) {
             backend,
             can: makeCan(me),
             signOut: async () => {
-              await backend.signOut();
-              setMe(null);
-              setState("signed-out");
-              navigate("/");
+              try {
+                await backend.signOut();
+              } catch {
+                // Global sign-out can fail (network, revocation); the local session ends anyway.
+              } finally {
+                setMe(null);
+                setState("signed-out");
+                navigate("/");
+              }
             },
           }
         : null,
@@ -105,7 +113,32 @@ function Shell({ backend }: { backend: AuthBackend }) {
   );
 
   if (state === "loading") return <div className="grid min-h-screen place-items-center"><Loading label="Starting CloudShield…" /></div>;
-  if (state === "error") return <div className="mx-auto max-w-lg p-8"><ErrorBox error={error} /></div>;
+  if (state === "error")
+    return (
+      <div className="mx-auto max-w-lg space-y-3 p-8">
+        <ErrorBox error={error} />
+        <div className="flex gap-2">
+          <button type="button" onClick={start} className="btn-secondary">
+            Retry
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void backend
+                .signOut()
+                .catch(() => undefined)
+                .finally(() => {
+                  setMe(null);
+                  setState("signed-out");
+                });
+            }}
+            className="btn-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    );
   if (state === "signed-out" || !session) {
     const LoginForm = backend.LoginForm;
     return (

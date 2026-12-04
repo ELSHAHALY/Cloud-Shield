@@ -9,7 +9,7 @@ import { StatusChip } from "./status";
 
 export function IncidentPage() {
   const { incidentId = "" } = useParams();
-  const { api } = useSession();
+  const { api, can } = useSession();
   const [incident, setIncident] = useState<IncidentDetail | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -98,7 +98,7 @@ export function IncidentPage() {
           </ul>
         </Card>
       )}
-      <EvidencePanel api={api} incidentId={incident.incidentId} />
+      {can("soc:evidence") && <EvidencePanel key={incident.incidentId} api={api} incidentId={incident.incidentId} />}
     </div>
   );
 }

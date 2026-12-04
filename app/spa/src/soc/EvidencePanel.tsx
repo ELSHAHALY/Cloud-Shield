@@ -1,7 +1,7 @@
 // Chain of custody (plan §12): recorded vs recomputed SHA-256, Object Lock as
 // found, and the IR report download (fetch with bearer → Blob → <a download>).
 // Markdown is never rendered.
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ApiClient } from "../api/client";
 import type { EvidenceVerification } from "../api/types";
 import { Card, Chip, ErrorBox, Icon, type IconName } from "../components/ui";
@@ -22,6 +22,7 @@ const LOCK_TONE: Record<string, string> = {
 
 function Hash({ value, label }: { value: string | null; label: string }) {
   const [full, setFull] = useState(false);
+  const id = useId();
   return (
     <div className="min-w-0 rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
       <p className="label-caps mb-1 flex items-center gap-1.5">
@@ -32,14 +33,14 @@ function Hash({ value, label }: { value: string | null; label: string }) {
         <span className="font-mono text-xs text-slate-400">—</span>
       ) : (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <code className="min-w-0 break-all font-mono text-xs text-slate-100" aria-label={`${label} ${value}`}>
+          <code id={id} className="min-w-0 break-all font-mono text-xs text-slate-100" title={`${label} SHA-256 ${value}`}>
             {full ? value : `${value.slice(0, 12)}…`}
           </code>
           <span className="flex gap-1">
-            <button type="button" className="rounded px-1 text-xs link-inline" onClick={() => setFull((f) => !f)}>
+            <button type="button" className="rounded px-1 text-xs link-inline" aria-describedby={id} onClick={() => setFull((f) => !f)}>
               {full ? "Shorten" : "Full hash"}
             </button>
-            <button type="button" className="rounded px-1 text-xs link-inline" onClick={() => void navigator.clipboard?.writeText(value)}>
+            <button type="button" className="rounded px-1 text-xs link-inline" aria-describedby={id} onClick={() => void navigator.clipboard?.writeText(value).catch(() => undefined)}>
               Copy
             </button>
           </span>

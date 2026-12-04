@@ -37,14 +37,18 @@ export function LocalLogin({ onSignedIn }: LoginProps) {
 
   async function pick(username: string) {
     setError(null);
-    const res = await fetch(`${IDP}/token`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username }), cache: "no-store" });
-    if (!res.ok) {
-      setError("Could not mint a token.");
-      return;
+    try {
+      const res = await fetch(`${IDP}/token`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username }), cache: "no-store" });
+      if (!res.ok) {
+        setError("Could not mint a token.");
+        return;
+      }
+      const { idToken } = (await res.json()) as { idToken: string };
+      sessionStorage.setItem(KEY, idToken);
+      onSignedIn();
+    } catch {
+      setError("The local IdP is not reachable. Is docker compose up?");
     }
-    const { idToken } = (await res.json()) as { idToken: string };
-    sessionStorage.setItem(KEY, idToken);
-    onSignedIn();
   }
 
   return (

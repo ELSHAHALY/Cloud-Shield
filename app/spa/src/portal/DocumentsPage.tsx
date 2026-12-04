@@ -128,6 +128,8 @@ export function DocumentsPage() {
       setTags("");
       setReload((n) => n + 1);
     } catch (err) {
+      // The metadata step may have succeeded before the bytes failed: show the pending row.
+      setReload((n) => n + 1);
       if (err instanceof Error && err.message === "UNSUPPORTED_TYPE") warn(UNSUPPORTED);
       else setError(err);
     } finally {
