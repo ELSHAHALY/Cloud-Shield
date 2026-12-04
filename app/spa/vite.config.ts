@@ -15,7 +15,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": { target: "http://localhost:3000", rewrite: (p) => p.replace(/^\/api/, "") },
+      // The local stack's nginx (127.0.0.1:3000) strips /api itself and serves the local IdP.
+      "/api": { target: "http://localhost:3000" },
+      "/local-idp": { target: "http://localhost:3000" },
     },
   },
 });

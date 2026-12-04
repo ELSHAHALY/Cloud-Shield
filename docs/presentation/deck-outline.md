@@ -72,8 +72,8 @@ If the slot is shorter, cut slides 7, 13 and 15 to one sentence each (their cont
 - **Takeaway:** everything is built, tested and independently audited, and nothing has been applied to AWS, so no AWS measurement exists.
 - **Visual:** a three-column table: "measured locally / in CI", "synthetic or seeded", "pending first apply". From docs/reports/README.md "What is measured vs pending" and chapter 07 §2.
 - **Talking points:**
-  1. Five phases each closed with an independent audit; every major finding was fixed (chapter 07 §4; [HANDOFF §2.5, §10–§13]).
-  2. CI was green on PRs #1–#4 with the scans really passing: the fail-open report steps were skipped (chapter 07 Appendix B).
+  1. Six phases (A–F) each closed with an independent audit; every major finding was fixed (chapter 07 §4; [HANDOFF §2.5, §10–§14]).
+  2. CI was green on PRs #1–#5 with the scans really passing: the fail-open report steps were skipped (chapter 07 Appendix B).
   3. Pending first apply: GuardDuty, Step Functions, Athena, Object Lock, WAF and any MTTC on AWS (chapter 07 §9 lists 40 items to verify).
 - **Speaker:** S1.
 - **Source:** chapter 01 §1.2; chapter 07 §2, §4, §9.
@@ -104,7 +104,7 @@ If the slot is shorter, cut slides 7, 13 and 15 to one sentence each (their cont
 - **Talking points:**
   1. The six security gates are secrets (gitleaks, full history), SAST (Semgrep), SCA (Trivy fs), IaC (Checkov), image (Trivy image + SBOM) and DAST (ZAP, passive). The `soar` and `app` correctness gates always hard-fail [repo: .github/workflows/ci.yml].
   2. The seven required checks are secrets, sast, sca, iac, soar, app and image (plan D10; the cutover runbook §4).
-  3. Proven to trip: secrets and IaC (CKV_AWS_24). SAST trips locally, but its pack membership is unconfirmed; SCA, image and DAST seeds have not run yet [HANDOFF §5; chapter 07 §7.2].
+  3. Proven to trip: secrets, IaC (CKV_AWS_24) and the Dockerfile seed (hadolint + Checkov). SAST trips locally, but its pack membership is unconfirmed; SCA, image and DAST seeds have not run yet [HANDOFF §5; chapter 07 §7.2].
 - **Speaker:** S1.
 - **Source:** chapter 04 §1–§4.
 

@@ -293,6 +293,7 @@ export function GrcHub() {
             initial={profile?.profile ?? EMPTY}
             onSaved={(r) => {
               setProfile(r);
+              setError(null); // a stale load error must not hide the fresh assessment
               loadAssessment();
             }}
           />

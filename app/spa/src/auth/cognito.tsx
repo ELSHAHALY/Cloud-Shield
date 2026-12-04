@@ -30,6 +30,7 @@ export function CognitoLogin({ onSignedIn }: LoginProps) {
       onSignedIn();
       return;
     }
+    if (out.nextStep.signInStep === "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED") setPassword("");
     if (out.nextStep.signInStep === "CONTINUE_SIGN_IN_WITH_TOTP_SETUP") {
       setSetupUri(out.nextStep.totpSetupDetails.getSetupUri("CloudShield").toString());
     }

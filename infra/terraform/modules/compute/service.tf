@@ -27,6 +27,9 @@ locals {
     {
       APP_IMAGE           = coalesce(var.container_image, "none")
       ECR_REPOSITORY_NAME = aws_ecr_repository.app.name
+      # The listener, target group and security groups use app_port: keep the
+      # app on the same port (December audit F-3).
+      PORT = tostring(var.app_port)
     },
   )
 }

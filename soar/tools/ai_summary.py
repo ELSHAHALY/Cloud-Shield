@@ -39,7 +39,7 @@ MODEL = "claude-opus-5-5"
 API_VERSION = "2023-06-01"
 # Server-side refusal fallback ("default" routing), opted in per the skill.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-MAX_TOKENS = 1024
+MAX_TOKENS = 4096
 TIMEOUT_SECONDS = 30.0
 MAX_RESPONSE_BYTES = 64 * 1024
 MAX_SUMMARY_CHARS = 2000

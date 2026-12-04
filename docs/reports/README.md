@@ -98,7 +98,7 @@ From plan §7.1 [repo: docs/plans/depi-phase-f-capstone-complete.md §7.1]. The 
 
 | Evidence | Class | Where it lives |
 |---|---|---|
-| CI runs on PRs #1–#4 and the Phase F PR; in each, the `Report (fail-open)` steps were skipped, so the scans really passed | **CI** | Runs 38478422214 (PR #1, `b28c75d`), 38486109181 (PR #2, `7d6c677`), 38930049163 (PR #3, `247643a`), 38984704551 (PR #4, `9adc96d`) [repo: docs/plans/depi-phase-f-capstone-complete.md F1, F2]; the Phase F PR run is added by the Validator |
+| CI runs on PRs #1–#4 and the Phase F PR; in each, the `Report (fail-open)` steps were skipped, so the scans really passed | **CI** | Runs 38478422214 (PR #1, `b28c75d`), 38486109181 (PR #2, `7d6c677`), 38930049163 (PR #3, `247643a`), 38984704551 (PR #4, `9adc96d`) [repo: docs/plans/depi-phase-f-capstone-complete.md F1, F2]; Phase F: 38993019051 (PR #5, `a89c244`) |
 | pytest with coverage, Jest, Vitest, local-dev Jest, `terraform test` / `validate` / `fmt`, Checkov, Gitleaks, actionlint, hadolint | **local-measured / CI** | `make verify-all` (Phase F, chapter 07 §3); previous record [HANDOFF §13] |
 | `make local-smoke` | **local-measured / CI `app-smoke`** | `make verify-all`; [CI: run 38984704551, PR #4, 9adc96d] |
 | Replay-local scenarios A/B/C reach `CONTAINED`; D/E reach `WOULD_CONTAIN_DRY_RUN`; safety-gate refusals | **CI (pytest under moto)** | [repo: soar/tests/test_sims.py] |

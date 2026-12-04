@@ -121,9 +121,11 @@ export function DocumentPage() {
             <button type="submit" className="btn-primary">
               Save
             </button>
-            <button type="button" onClick={() => void remove()} className="btn-danger ml-auto">
-              Delete
-            </button>
+            {can("doc:delete") && (
+              <button type="button" onClick={() => void remove()} className="btn-danger ml-auto">
+                Delete
+              </button>
+            )}
           </form>
         </Card>
       )}
