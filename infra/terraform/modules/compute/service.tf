@@ -3,9 +3,36 @@
 #
 #   API Gateway (REST) --VPC Link (PrivateLink)--> internal NLB --> Fargate
 #
-# The VPC Link itself belongs to the future `edge` module (TB1); it consumes
+# The VPC Link itself belongs to the `edge` module (TB1); it consumes
 # output.nlb_arn.
 ###############################################################################
+
+# Phase E D22: local-mode switches must never reach a task definition
+# (AWS_ENDPOINT_URL_<SERVICE> too: the SDK honours it on its own, audit E8). They
+# are filtered out here AND the task definition refuses to plan if any was
+# given (defence in depth: the filter alone would hide a mis-set variable).
+locals {
+  forbidden_env_keys = ["AUTH_LOCAL_ISSUER", "AUTH_LOCAL_JWKS_URI", "AWS_ENDPOINT_URL", "S3_PUBLIC_ENDPOINT"]
+  forbidden_env_given = sort(concat(
+    [for k in keys(var.container_environment) : k if contains(local.forbidden_env_keys, k) || startswith(k, "AUTH_LOCAL_") || startswith(k, "AWS_ENDPOINT_URL_")],
+    [for k, v in var.container_environment : k if(k == "CLOUDSHIELD_ENV" ? v != "aws" : false)],
+  ))
+  container_environment = merge(
+    {
+      for k, v in var.container_environment : k => v
+      if(contains(local.forbidden_env_keys, k) || startswith(k, "AUTH_LOCAL_") || startswith(k, "AWS_ENDPOINT_URL_") ? false : (k == "CLOUDSHIELD_ENV" ? v == "aws" : true))
+    },
+    # Injected by the module itself (posture read, D18), so dev never feeds
+    # compute's own outputs back in as compute inputs.
+    {
+      APP_IMAGE           = coalesce(var.container_image, "none")
+      ECR_REPOSITORY_NAME = aws_ecr_repository.app.name
+      # The listener, target group and security groups use app_port: keep the
+      # app on the same port (December audit F-3).
+      PORT = tostring(var.app_port)
+    },
+  )
+}
 
 resource "aws_lb" "app" {
   #checkov:skip=CKV_AWS_91:NLB access logs exist only for TLS listeners; TLS terminates at API Gateway (TB1) and the API writes FR-4 audit events
@@ -88,10 +115,13 @@ resource "aws_ecs_task_definition" "app" {
 
   container_definitions = jsonencode([
     {
-      name                   = "docs-api"
-      image                  = var.container_image
-      essential              = true
-      user                   = var.container_user
+      name      = "docs-api"
+      image     = var.container_image
+      essential = true
+      user      = var.container_user
+      # SIGTERM -> SIGKILL after 2 s (default 30 s) so a PB-04 StopTask kills
+      # the processes well inside the 60 s MTTC (F21).
+      stopTimeout            = 2
       readonlyRootFilesystem = true
       privileged             = false
 
@@ -100,7 +130,7 @@ resource "aws_ecs_task_definition" "app" {
         protocol      = "tcp"
       }]
 
-      environment = [for k, v in var.container_environment : { name = k, value = v }]
+      environment = [for k, v in local.container_environment : { name = k, value = v }]
 
       mountPoints = [{
         sourceVolume  = "tmp"
@@ -125,6 +155,13 @@ resource "aws_ecs_task_definition" "app" {
   ])
 
   tags = var.tags
+
+  lifecycle {
+    precondition {
+      condition     = length(local.forbidden_env_given) == 0
+      error_message = "container_environment must never carry local-mode settings (CLOUDSHIELD_ENV other than aws, AUTH_LOCAL_*, AWS_ENDPOINT_URL[_*], S3_PUBLIC_ENDPOINT): Phase E D22."
+    }
+  }
 }
 
 resource "aws_ecs_service" "app" {
@@ -136,7 +173,8 @@ resource "aws_ecs_service" "app" {
   launch_type                       = "FARGATE"
   platform_version                  = "LATEST"
   enable_execute_command            = true
-  propagate_tags                    = "SERVICE"
+  enable_ecs_managed_tags           = true
+  propagate_tags                    = "SERVICE" # copies the scope tag (below) onto every task
   health_check_grace_period_seconds = 60
 
   deployment_circuit_breaker {
@@ -157,5 +195,7 @@ resource "aws_ecs_service" "app" {
   }
 
   depends_on = [aws_lb_listener.app]
-  tags       = var.tags
+  # In scope for PB-04 only when explicitly opted in (the guard reads the
+  # LIVE task tags, which propagate_tags copies from here).
+  tags = merge(var.tags, var.soar_scope_app_service ? var.soar_scope_tag : {})
 }
