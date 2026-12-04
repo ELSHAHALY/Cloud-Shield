@@ -75,7 +75,7 @@ done
 
 ## §1 Prove the gates, then enforce them (D9)
 
-The gate scans on all four PRs really passed (§0.4), so turning enforcement on **before** the merges makes every post-retarget CI run a hard gate.
+The gate scans on all five PRs really passed (§0.4), so turning enforcement on **before** the merges makes every post-retarget CI run a hard gate.
 
 ```bash
 scripts/gate-selftest.sh all     # needs gitleaks, semgrep, trivy, checkov, docker
@@ -147,7 +147,7 @@ To resume after a fix, run the remaining pairs only. For example, if `merge_pair
 - **`--match-head-commit`** refuses the merge if someone pushed after you checked. If that happens, re-run `wait_ci` on the new head.
 - **On a conflict** (none expected, given §0.2), merge rather than rebase: `git fetch origin && git switch <branch> && git merge origin/main`, resolve, `git push`, then `wait_ci` again. Never force-push someone else's branch.
 - **`update-branch` says the branch is already up to date?** Then the head already contains `main` (`merge_pair` checks `behind_by = 0`), and the CI already on that head tested exactly what will merge. Never push an empty commit and never close and reopen to trigger CI.
-- **`update-branch` refused** (for example because of the repo's update-branch setting, §0): either enable it (`gh api -X PATCH "repos/$REPO" -F allow_update_branch=true`), or merge `main` into the branch locally and push (the conflict path below). Then resume.
+- **`update-branch` refused** (for example because of the repo's update-branch setting, §0): either enable it (`gh api -X PATCH "repos/$REPO" -F allow_update_branch=true`), or merge `main` into the branch locally and push (the conflict path above). Then resume.
 
 ## §3 Check `main`, then delete the branches
 

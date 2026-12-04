@@ -13,7 +13,7 @@ const WINDOW: Record<SocMetrics["window"], string> = { "24h": "24 h", "7d": "7 d
 const VERDICT_TONE = { none: "neutral", within: "good", over: "warn", far: "bad" } as const satisfies Record<string, Tone>;
 
 /** KPI tiles, computed only from what /soc/overview and /soc/posture return. */
-function KpiRow({ o, posture, postureError }: { o: SocOverview; posture: Posture | null; postureError: boolean }) {
+function KpiRow({ o, posture, postureError, mayPosture }: { o: SocOverview; posture: Posture | null; postureError: boolean; mayPosture: boolean }) {
   const { byStatus, mttc } = o.metrics;
   const win = WINDOW[o.metrics.window] ?? o.metrics.window;
 
@@ -36,14 +36,14 @@ function KpiRow({ o, posture, postureError }: { o: SocOverview; posture: Posture
   const stale = !!posture && postureError;
   const staleNote = stale ? ` · stale: last refresh failed (posture from ${posture.generatedAt})` : "";
   const cveTone: Tone = stale ? "neutral" : cveKnown ? (scan.critical === 0 ? "good" : "bad") : "neutral";
-  const cveHint = (!posture ? (postureError ? "posture unavailable" : "loading posture…") : cveKnown ? `ECR basic scan of the running digest${scan.high !== null ? ` · ${scan.high} high` : ""}` : scan ? `no result (${scan.status})` : "ECR scan unavailable") + staleNote;
+  const cveHint = (!posture ? (!mayPosture ? "posture not permitted for this role" : postureError ? "posture unavailable" : "loading posture…") : cveKnown ? `ECR basic scan of the running digest${scan.high !== null ? ` · ${scan.high} high` : ""}` : scan ? `no result (${scan.status})` : "ECR scan unavailable") + staleNote;
 
   const dryRun = posture ? posture.containment.dryRun : null;
   const enabled = posture ? posture.containment.playbooksEnabled : null;
   // Disabled playbooks contain nothing, whatever the dry-run switch says (review F2).
   const mode = !posture ? "Unknown" : !enabled ? "Disabled" : dryRun === null ? "Unknown" : dryRun ? "Dry run" : "Live";
   const modeTone: Tone = stale || mode === "Unknown" ? "neutral" : mode === "Live" ? "info" : "warn";
-  const modeHint = (!posture ? (postureError ? "posture unavailable" : "loading posture…") : `playbooks ${enabled ? "enabled" : "disabled: no automated containment"}${enabled ? (dryRun === null ? " · switch not readable" : dryRun ? " · no changes are made" : "") : ""}`) + staleNote;
+  const modeHint = (!posture ? (!mayPosture ? "posture not permitted for this role" : postureError ? "posture unavailable" : "loading posture…") : `playbooks ${enabled ? "enabled" : "disabled: no automated containment"}${enabled ? (dryRun === null ? " · switch not readable" : dryRun ? " · no changes are made" : "") : ""}`) + staleNote;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -72,9 +72,10 @@ function KpiRow({ o, posture, postureError }: { o: SocOverview; posture: Posture
 }
 
 export function SocDashboard() {
-  const { api } = useSession();
+  const { api, can } = useSession();
+  const mayPosture = can("posture:read");
   const overview = usePolling(useCallback(() => api.get<SocOverview>("/soc/overview"), [api]), 15_000);
-  const posture = usePolling(useCallback(() => api.get<Posture>("/soc/posture"), [api]), 60_000);
+  const posture = usePolling(useCallback(() => (mayPosture ? api.get<Posture>("/soc/posture") : Promise.resolve(null)), [api, mayPosture]), 60_000);
   useReportLive({ label: "SOC overview", intervalSeconds: 15, updatedAt: overview.updatedAt, failing: !!overview.error });
   const o = overview.data;
   return (
@@ -92,9 +93,14 @@ export function SocDashboard() {
       />
       <ErrorBox error={overview.error} />
       {!o && !overview.error && <Loading />}
-      {o && <KpiRow o={o} posture={posture.data} postureError={!!posture.error} />}
+      {o && <KpiRow o={o} posture={posture.data} postureError={!!posture.error} mayPosture={mayPosture} />}
       {o?.metrics.truncated && <p className="text-xs text-amber-300">The metrics were computed on a truncated result set: counts may be incomplete.</p>}
       {posture.data && <PostureBanner posture={posture.data} />}
+      {mayPosture && !!posture.error && !posture.data && (
+        <p role="status" className="rounded-lg border border-amber-500/35 bg-amber-500/[0.07] p-3 text-sm text-amber-200">
+          Security posture is unavailable right now.
+        </p>
+      )}
       {o && (
         <>
           <div className="grid gap-5 lg:grid-cols-2">
