@@ -2,7 +2,7 @@
 # docker-compose.local.yml. Never built by CI's image gate, never pushed.
 # Build context: app/ (the seed reads grc/agreements to hash the texts).
 
-FROM node:24-bookworm-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5 AS build
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
 WORKDIR /app/local-dev
 COPY local-dev/package.json local-dev/package-lock.json local-dev/.npmrc ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
