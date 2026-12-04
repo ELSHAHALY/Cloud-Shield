@@ -6,6 +6,7 @@
 #   KMS key, ECR repo, ECS cluster, log groups, task execution + task roles
 # Gated by var.container_image != null   -> service.tf (NLB, task def, service)
 # Gated by var.enable_report_worker      -> worker.tf  (EC2 forensic target)
+# Gated by var.github_oidc_provider_arn  -> ci-push.tf (GitHub Actions ECR push role)
 ###############################################################################
 
 data "aws_caller_identity" "current" {}
@@ -108,11 +109,14 @@ resource "aws_ecr_lifecycle_policy" "app" {
       },
       {
         rulePriority = 2
-        description  = "Keep the 20 most recent images"
+        # Deploys are by digest and manual: a small count could expire the
+        # running image, and then any new task (PB-04 forceNewDeployment,
+        # scale-out, rollback) fails to pull (December audit F-2).
+        description = "Keep the 200 most recent images"
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
-          countNumber = 20
+          countNumber = 200
         }
         action = { type = "expire" }
       },
@@ -213,6 +217,8 @@ data "aws_iam_policy_document" "execution" {
     actions   = ["ecr:GetAuthorizationToken"]
     resources = ["*"] # GetAuthorizationToken does not support resource-level permissions
   }
+  # Plus, when given, the GuardDuty-owned repository of the Runtime Monitoring
+  # sidecar (F20): without it, tasks fail to start once the agent is injected.
   statement {
     sid = "PullThisRepoOnly"
     actions = [
@@ -220,7 +226,7 @@ data "aws_iam_policy_document" "execution" {
       "ecr:BatchGetImage",
       "ecr:GetDownloadUrlForLayer",
     ]
-    resources = [aws_ecr_repository.app.arn]
+    resources = concat([aws_ecr_repository.app.arn], var.guardduty_agent_ecr_repository_arns)
   }
   statement {
     sid       = "DecryptImageLayers"
@@ -283,4 +289,24 @@ resource "aws_iam_role_policy" "task_exec" {
   name   = "ecs-exec"
   role   = aws_iam_role.task.id
   policy = data.aws_iam_policy_document.task_exec.json
+}
+
+# -----------------------------------------------------------------------------
+# IAM — posture read (Phase E D18): the app reports the ECR basic-scan result
+# of its own running digest. Read-only, on this repository only; ECR has no
+# finer resource than the repository. No KMS grant: the scan findings API
+# returns metadata, not image layers [inferred: verify on apply, §16 #8].
+# -----------------------------------------------------------------------------
+data "aws_iam_policy_document" "posture_read" {
+  statement {
+    sid       = "OwnImageScanFindings"
+    actions   = ["ecr:DescribeImages", "ecr:DescribeImageScanFindings"]
+    resources = [aws_ecr_repository.app.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "posture_read" {
+  name   = "posture-read"
+  role   = aws_iam_role.task.id
+  policy = data.aws_iam_policy_document.posture_read.json
 }
