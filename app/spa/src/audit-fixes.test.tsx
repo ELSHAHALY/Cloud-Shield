@@ -14,8 +14,10 @@ import type { AuthBackend } from "./auth/backend";
 import { CognitoLogin } from "./auth/cognito";
 import { Layout } from "./components/Layout";
 import { DocumentPage } from "./portal/DocumentPage";
+import { DocumentsPage } from "./portal/DocumentsPage";
+import { EvidencePanel } from "./soc/EvidencePanel";
 import { SocDashboard } from "./soc/SocDashboard";
-import { incident, metrics } from "./test/fixtures";
+import { evidence, incident, metrics } from "./test/fixtures";
 import { fakeApi, meFor, renderWithSession } from "./test/render";
 
 const DOC = { docId: "0192b3c4-0000-7000-8000-000000000001", title: "Plan", contentType: "text/plain", sizeBytes: 5, sha256: "a".repeat(64), classification: "internal", tags: [], ownerSub: "sub-admin", status: "AVAILABLE", createdAt: "t", updatedAt: "t", version: 2 } as const;
@@ -100,5 +102,54 @@ describe("SOC posture follows posture:read (merged with the redesign KPI tiles)"
     renderWithSession(<SocDashboard />, { api, me: meFor("secops-analyst") });
     expect(await screen.findByText("Security posture is unavailable right now.")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Containment mode" })).toHaveTextContent("posture unavailable");
+  });
+});
+
+describe("upload failure after the metadata step (merged with the redesign drop zone)", () => {
+  it("reloads the list so the pending row is visible", async () => {
+    let lists = 0;
+    const api = fakeApi({
+      "GET /documents": () => (lists++ === 0 ? { items: [] } : { items: [{ ...DOC, title: "Half done", status: "PENDING_UPLOAD" }] }),
+      "POST /documents": { ...DOC, status: "PENDING_UPLOAD" },
+      "PUT /documents/": () => Promise.reject(new ApiError(500, "INTERNAL", "x")),
+    });
+    renderWithSession(<DocumentsPage />, { api, me: meFor("member") });
+    fireEvent.change(await screen.findByLabelText("File"), { target: { files: [new File(["x"], "x.txt", { type: "text/plain" })] } });
+    fireEvent.submit(screen.getByRole("form", { name: "Upload a document" }));
+    expect(await screen.findByText(/unexpected error/)).toBeInTheDocument();
+    expect(await screen.findByText("Half done")).toBeInTheDocument();
+    expect(lists).toBe(2);
+  });
+});
+
+describe("evidence hash controls (merged with the redesign hash card)", () => {
+  it("describes the buttons by the hash and swallows clipboard failures", async () => {
+    // A plain function: vi.fn would attach its own handler to the returned promise (settledResults).
+    const copied: string[] = [];
+    const writeText = (text: string) => {
+      copied.push(text);
+      return Promise.reject(new Error("denied"));
+    };
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const api = fakeApi({ "GET /soc/incidents/inc-1/evidence": evidence() });
+    render(<EvidencePanel api={api} incidentId="inc-1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Verify evidence" }));
+    const [full] = await screen.findAllByRole("button", { name: "Full hash" });
+    const code = document.getElementById(full!.getAttribute("aria-describedby")!)!;
+    expect(code.tagName).toBe("CODE");
+    expect(code).toHaveAttribute("title", `recorded SHA-256 ${"c".repeat(64)}`);
+    expect(code).not.toHaveAttribute("aria-label");
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      fireEvent.click(screen.getAllByRole("button", { name: "Copy" })[0]!);
+      await waitFor(() => expect(copied).toEqual(["c".repeat(64)]));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
   });
 });
