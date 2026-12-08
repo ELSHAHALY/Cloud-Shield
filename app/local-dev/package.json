@@ -14,12 +14,12 @@
     "test": "jest"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "3.1152.0",
-    "@aws-sdk/client-eventbridge": "3.1152.0",
-    "@aws-sdk/client-s3": "3.1152.0",
-    "@aws-sdk/client-sqs": "3.1152.0",
-    "@aws-sdk/client-ssm": "3.1152.0",
-    "@aws-sdk/lib-dynamodb": "3.1152.0",
+    "@aws-sdk/client-dynamodb": "3.1185.0",
+    "@aws-sdk/client-eventbridge": "3.1185.0",
+    "@aws-sdk/client-s3": "3.1185.0",
+    "@aws-sdk/client-sqs": "3.1185.0",
+    "@aws-sdk/client-ssm": "3.1185.0",
+    "@aws-sdk/lib-dynamodb": "3.1185.0",
     "jose": "5.10.0"
   },
   "devDependencies": {
