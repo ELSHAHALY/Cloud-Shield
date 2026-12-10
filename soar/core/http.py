@@ -1,7 +1,7 @@
 """The one outbound-HTTPS call site in the SOAR package (plan §5.1, F27).
 
-Every non-AWS request (the ChatOps notifier, the optional LLM hook in the IR
-report tool) goes through `post_json`, which refuses anything but:
+Every non-AWS request (today, the ChatOps notifier) goes through `post_json`,
+which refuses anything but:
 
 * scheme `https`, a host EXACTLY in the caller's allow-list (no suffix or
   wildcard matching), no userinfo, and no port other than 443;
@@ -25,8 +25,7 @@ from urllib.request import Request
 
 MAX_BODY_BYTES = 8 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024
-# Callers that need the response (the LLM hook) may raise the read cap, never
-# beyond this.
+# Callers that need the response may raise the read cap, never beyond this.
 RESPONSE_CAP_LIMIT = 64 * 1024
 DEFAULT_TIMEOUT = 3.0
 TIMEOUT_LIMIT = 60.0

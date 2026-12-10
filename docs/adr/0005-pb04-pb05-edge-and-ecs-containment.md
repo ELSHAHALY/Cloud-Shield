@@ -47,7 +47,7 @@ Replay-local fixtures only: no `--target aws` and no `live-aws`. The runner also
 ### Enhancement decisions recorded here (D16, D17)
 
 - **Notifier secret (D16).** The ChatOps webhook URL is a credential. The operator creates it as an SSM SecureString under the SOAR key, out of band (`docs/runbooks/chatops-setup.md`); Terraform knows only the parameter **name**, so the URL is never in state, a plan or the repository. The notifier reads it with decryption, caches it for 5 minutes per container, posts only through `core/http.py` (https, exact-host allow-list, port 443, no userinfo, no redirects, no proxies, 3 s timeout, 8 KiB body cap) and logs the host only. It never raises into SNS.
-- **LLM hook (D17).** Off by default; it runs only with `--ai-summary` **and** `CLOUDSHIELD_LLM_PROVIDER=anthropic` **and** `ANTHROPIC_API_KEY`. It sends a redacted projection (finding type, resource type, status, MTTC, step names) to `api.anthropic.com` only, through the same `core/http.py`, and degrades to "AI summary unavailable" on any error. It lives in `soar/tools/`, which the Lambda zip does not contain.
+- **LLM hook (D17): removed.** The optional AI summary was dropped before release; the IR report is fully deterministic.
 
 ## Deviations from the plan, recorded at build time
 

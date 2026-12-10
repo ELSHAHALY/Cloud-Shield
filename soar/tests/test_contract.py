@@ -231,8 +231,8 @@ def test_package_is_deterministic_and_minimal(tmp_path: Path) -> None:
         infos = archive.infolist()
     assert names == sorted(names)
     assert {n.split("/", 1)[0] for n in names} == {"core", "safety_guard", "playbooks", "notifier"}
-    # The LLM hook and the report tools are operator-side only (D17).
-    assert not [n for n in names if n.startswith("tools/") or "ai_summary" in n]
+    # The report tools are operator-side only.
+    assert not [n for n in names if n.startswith("tools/")]
     assert not [n for n in names if "test" in n or "__pycache__" in n]
     assert {i.date_time for i in infos} == {(1980, 1, 1, 0, 0, 0)}
     for handler in tf_handlers():
@@ -240,10 +240,9 @@ def test_package_is_deterministic_and_minimal(tmp_path: Path) -> None:
         assert module.replace(".", "/") + ".py" in names
 
 
-def test_lambda_packages_never_import_the_llm_hook() -> None:
-    # D17: the LLM hook is never reachable from a Lambda.
+def test_lambda_packages_never_import_the_operator_tools() -> None:
+    # The operator CLIs in tools/ are never reachable from a Lambda.
     for package in ("core", "safety_guard", "playbooks", "notifier"):
         for path in (SOAR / package).rglob("*.py"):
             text = path.read_text(encoding="utf-8")
-            assert "ai_summary" not in text, path
             assert "from tools" not in text, path

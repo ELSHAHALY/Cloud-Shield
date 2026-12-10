@@ -87,7 +87,7 @@ Semgrep runs five registry packs, `p/owasp-top-ten`, `p/nodejs`, `p/python`, `p/
 
 ### 2.3 SCA (Trivy filesystem)
 
-Trivy scans the checkout read-only for vulnerable dependencies (`--scanners vuln`). It fails only on a **fixable CRITICAL** (`--severity CRITICAL --ignore-unfixed`), and it skips `/src/infra` [repo: .github/workflows/ci.yml lines 134–144]. A HIGH dependency CVE therefore fails only the image gate, and only if the dependency ships in the image (§2.6). Terraform providers are not SCA-scanned. Dependabot's `terraform` ecosystem covers them instead (§6).
+Trivy scans the checkout read-only for vulnerable dependencies (`--scanners vuln`). It fails only on a **fixable CRITICAL** (`--severity CRITICAL --ignore-unfixed`), and it skips `/src/infra` [repo: .github/workflows/ci.yml lines 134–144]. A HIGH dependency CVE therefore fails only the image gate, and only if the dependency ships in the image (§2.6). Terraform providers are not SCA-scanned; they are pinned in the lock files and updated by hand (§6.2).
 
 ### 2.4 IaC (Terraform + Checkov)
 
@@ -199,7 +199,6 @@ Two weaknesses remain, and both are analysed here rather than taken from the rep
 |---|---|---|
 | Actions pinned to commit SHAs | Every `uses:` is a full SHA with the tag in a comment, for example `actions/checkout@3d3c42e5… # v7.0.1`, `aws-actions/configure-aws-credentials@e1253824… # v6.3.0` | [repo: .github/workflows/ci.yml lines 14–15, 59, 447] |
 | Scanner and tool versions pinned | `TF_VERSION`, `GITLEAKS_VERSION`, `SEMGREP_VERSION`, `TRIVY_IMAGE`, `CHECKOV_VERSION` in the workflow `env:`. hadolint and moto pinned by digest. | [repo: .github/workflows/ci.yml lines 32–44, 203] |
-| Dependabot | Weekly updates for `github-actions`, `terraform` (bootstrap, dev, every module), `npm` (docs-api, spa, local-dev; grouped `aws-sdk` and `dev-tooling`), `docker` (the three Dockerfiles) and `docker-compose` | [repo: .github/dependabot.yml] |
 | Exact versions and lockfiles | `.npmrc`: `save-exact=true`, `ignore-scripts=true`, `engine-strict=true`. Committed `package-lock.json` per package. | [repo: app/docs-api/.npmrc] |
 | Install scripts disabled | `npm ci --ignore-scripts` in CI and in every Dockerfile build stage | [repo: .github/workflows/ci.yml lines 231, 243, 263] [repo: app/docs-api/Dockerfile line 9] |
 | Base images pinned by digest | `node:24-bookworm-slim@sha256:a5f4…`, `gcr.io/distroless/nodejs24-debian13:nonroot@sha256:59c4…`, `nginxinc/nginx-unprivileged:stable-alpine@sha256:782b…` | [repo: app/docs-api/Dockerfile lines 7, 31] [repo: app/spa/Dockerfile line 16] |
@@ -219,7 +218,7 @@ Some pins are weaker than the table suggests, and the authors list them here:
 - Trivy is pinned by tag (`aquasec/trivy:0.75.0`), not by digest [repo: .github/workflows/ci.yml line 36].
 - The Gitleaks tarball is downloaded with `curl` and no checksum check [repo: .github/workflows/ci.yml lines 66–69].
 - Semgrep's registry packs are fetched at run time, so the rules can change between two runs of the same commit [inferred].
-- Dependabot has no `pip` entry, so `soar/requirements-dev.txt` is bumped by hand [repo: .github/dependabot.yml].
+- Dependencies (npm, pip, Terraform providers, Docker base images and GitHub Actions) are updated by hand; there is no automated update bot. The SCA and image gates still flag vulnerable versions on every pull request.
 - The CI environment pins and service images are bumped by hand, as the workflow says itself (audit E12) [repo: .github/workflows/ci.yml lines 42–43].
 
 ### 6.3 SLSA self-assessment [inferred, not certified]
@@ -391,7 +390,7 @@ The authors read the job and step conclusions below through the GitHub REST API 
 | 5 | **No apply role** (gap 9). Deploys are local S1 applies. | No automated CD and no drift detection until the plan job's variables are set | Deliberate: add an apply role behind a GitHub Environment with required reviewers | [repo: infra/terraform/bootstrap/main.tf lines 217–219] [HANDOFF §3 gap 9] |
 | 6 | **The fail-open window.** Until `ENFORCE_GATES=true`, scan findings do not block a merge. | A vulnerable or secret-bearing commit could have merged during the bootstrap period. | The real-outcome outputs block the image push. The four PR runs show the scans passing. D9 flips the variable before the merges. Protection comes last. | [repo: .github/workflows/ci.yml lines 429–461] [repo: docs/plans/depi-phase-f-capstone-complete.md D9, D10] |
 | 7 | **Most seeds are unproven.** SAST, SCA, image and DAST. | Those gates are believed, not shown, to trip | Run `scripts/gate-selftest.sh all` on a machine with Docker and registry access (cutover §1) | [HANDOFF §5, §13] |
-| 8 | **Pinning gaps.** Trivy pinned by tag. Gitleaks downloaded without a checksum. No Dependabot for pip. CI env pins bumped by hand. | A compromised upstream release would not be detected by the pin [inferred] | Pin by digest or checksum. Add a pip ecosystem. | §6.2 |
+| 8 | **Pinning gaps.** Trivy pinned by tag. Gitleaks downloaded without a checksum. No automated dependency updates. CI env pins bumped by hand. | A compromised upstream release would not be detected by the pin [inferred] | Pin by digest or checksum. Add automated dependency updates. | §6.2 |
 | 9 | **No signed provenance.** The SBOM and `build-info.json` are unsigned. | SLSA Build L0 (§6.3) | A provenance statement per pushed digest [inferred] | §6.3 |
 | 10 | **`verify-all` does not cover Semgrep, Trivy or ZAP** | A green local run is not a green pipeline | Stated in the summary footer. CI remains the authority. | [repo: scripts/verify-all.sh line 132] |
 

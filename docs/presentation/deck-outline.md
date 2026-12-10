@@ -113,7 +113,7 @@ If the slot is shorter, cut slides 7, 13 and 15 to one sentence each (their cont
 - **Visual:** a flow from the chapter 04 §5 and §6 content: GitHub OIDC → read-only plan role / ECR push role (exact `main` ref) → ECR → task definition by digest.
 - **Talking points:**
   1. The plan role is read-only; the ECR push role trusts only `repo:…:ref:refs/heads/main` by exact match, never a wildcard [repo: infra/terraform/modules/compute/ci-push.tf L33–L37].
-  2. Actions are pinned to commit SHAs, Dependabot covers npm and Docker, and images are pinned by digest. The CycloneDX SBOM artefact is kept for 90 days [repo: .github/workflows/ci.yml L421].
+  2. Actions are pinned to commit SHAs, and images are pinned by digest. The CycloneDX SBOM artefact is kept for 90 days [repo: .github/workflows/ci.yml L421].
   3. The image is pushed only when Trivy and the secrets, SAST and SCA scans really passed, even in fail-open mode [HANDOFF §12].
 - **Speaker:** S1.
 - **Source:** chapter 04 §5, §6.

@@ -21,7 +21,7 @@ Phases A–D built the platform, SOAR and the edge, but no application ran behin
 | D20 | React + Vite + Tailwind (compiled CSS only), Amplify v6 with `sessionStorage`, hand-written SVG charts, no inline script/style, Vitest for the SPA, Jest for docs-api. |
 | **D21–D22** | **moto server** (Apache-2.0) instead of LocalStack. A dev-only local IdP; local mode is accepted **only** next to a local emulator endpoint; `aws` mode refuses every local or endpoint-override variable; `modules/compute` filters them out of the task definition. |
 | D23–D26 | GRC rules as versioned, schema-validated JSON with a fixed DSL; every legal claim carries `doc`/`verify`; DPA/SLA click-through **acceptance logging** (not an e-signature) gates document writes; onboarding via `/onboarding`. |
-| D27–D28 | CI gate `gate: app (lint + typecheck + test + build)` (hard-fail), image `needs: app`; exact versions, committed lockfiles, `--ignore-scripts`, digest-pinned images, Dependabot for npm/docker/compose. |
+| D27–D28 | CI gate `gate: app (lint + typecheck + test + build)` (hard-fail), image `needs: app`; exact versions, committed lockfiles, `--ignore-scripts`, digest-pinned images. |
 
 ## Deviations from the plan, recorded at build time
 
@@ -31,7 +31,7 @@ Phases A–D built the platform, SOAR and the edge, but no application ran behin
 2. **Local token verification** uses `jose` (`createRemoteJWKSet`), the plan's fallback; production stays on `CognitoJwtVerifier`. `jose` is pinned to **5.10.0**: 6.x is ESM-only and does not load under Jest's CommonJS runtime.
 3. **Runtime base image:** `gcr.io/distroless/nodejs24-debian13:nonroot` (Node 24.22.0). The Debian 12 variant carried a fixable CRITICAL and five fixable HIGH `libssl3` CVEs on 16 Oct 2026, which the image gate would fail. The build stage stays on `node:24-bookworm-slim` (it never ships; no native addons at runtime).
 4. **Versions:** Node 24.22.0; TypeScript 5.9.3 (TypeScript 7 is not supported by ts-jest or typescript-eslint); ESLint 10; React Router 7.18 (not 8); Vite 8, Vitest 5, Tailwind 4; hadolint 2.14.0; setup-node v7.1.0 by SHA.
-5. **Semgrep `p/typescript` and `p/react`** could not be fetched in the build sandbox (semgrep.dev is blocked there); CI is the first run. **Dependabot `docker-compose` ecosystem** support is [verify].
+5. **Semgrep `p/typescript` and `p/react`** could not be fetched in the build sandbox (semgrep.dev is blocked there); CI is the first run.
 6. **Amplify v6:** `sessionStorage` from `aws-amplify/utils` and `cognitoUserPoolsTokenProvider.setKeyValueStorage` exist in 6.22.2 (checked in the package typings).
 
 **Design changes**

@@ -12,13 +12,10 @@ Phase D additions (plan §5.2), all offline and deterministic unless opted in:
 * an "Executive summary" (status, MTTC verdict, impact, ATT&CK, eradication
   and recovery checklists) from the shared table in core/attack.py;
 * for PB-03 incidents, a ready-to-apply Terraform block that codifies Block
-  Public Access, emitted only for a strictly valid bucket name;
-* `--ai-summary`: an optional LLM summary (tools/ai_summary.py, D17), which
-  also needs CLOUDSHIELD_LLM_PROVIDER=anthropic and ANTHROPIC_API_KEY.
+  Public Access, emitted only for a strictly valid bucket name.
 
 Exit codes: 0 report written; 1 incident not found / bad input;
 2 report written but an evidence hash did not match (chain of custody broken).
-The AI summary never changes the exit code.
 """
 
 from __future__ import annotations
@@ -40,7 +37,6 @@ from botocore.exceptions import BotoCoreError, ClientError
 from core import aws
 from core.attack import triage
 from core.incidents import IncidentRepository
-from tools import ai_summary
 
 MTTC_TARGET_SECONDS = 60.0
 S3_EXPOSURE_PREFIX = "Policy:S3/Bucket"
@@ -145,7 +141,6 @@ class IrReport:
     failure: str | None = None
     executive_summary: dict[str, Any] = field(default_factory=dict)
     iac_remediation: str | None = None
-    ai_summary: str | None = None  # set only when --ai-summary was given
 
     @property
     def chain_of_custody_ok(self) -> bool | None:
@@ -232,9 +227,6 @@ class IrReport:
                 self.iac_remediation.rstrip("\n"),
                 "```",
             ]
-        if self.ai_summary is not None:
-            lines += ["", f"## AI summary ({ai_summary.LABEL})", ""]
-            lines += [f"> {line}" if line else ">" for line in self.ai_summary.splitlines()]
         return "\n".join(lines) + "\n"
 
     def _executive_markdown(self) -> list[str]:
@@ -340,14 +332,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--format", choices=("md", "json"), default="md")
     parser.add_argument("--output", help="write here instead of stdout")
-    parser.add_argument(
-        "--ai-summary",
-        action="store_true",
-        help=(
-            "add an advisory LLM summary of a redacted projection (also needs "
-            f"{ai_summary.PROVIDER_ENV}=anthropic and {ai_summary.API_KEY_ENV}); off by default"
-        ),
-    )
     args = parser.parse_args(argv)
     if not args.table:
         parser.error("--table or INCIDENTS_TABLE is required")
@@ -361,14 +345,6 @@ def main(argv: list[str] | None = None) -> int:
     except LookupError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-
-    if args.ai_summary:
-        report.ai_summary = (
-            ai_summary.summarise(report.to_dict())
-            if ai_summary.enabled(True)
-            else f"{ai_summary.UNAVAILABLE} (not configured: set "
-            f"{ai_summary.PROVIDER_ENV}=anthropic and {ai_summary.API_KEY_ENV})"
-        )
 
     text = (
         json.dumps(report.to_dict(), indent=2, default=str) + "\n"

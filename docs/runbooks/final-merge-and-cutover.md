@@ -4,7 +4,7 @@
 |---|---|
 | **Owner** | S1 @ELSHAHALY (the only repo admin). Reviews by S2 @YasseenAbdelghany and S3 @ahklsfg. |
 | **When** | Once, after the Phase F PR is green. Takes about 1–2 h, mostly waiting for CI. |
-| **Where** | S1's own machine: `gh` ≥ 2.40 authenticated as @ELSHAHALY, plus a full clone of the repo. `gh pr …` uses GraphQL, which works there. Claude Code sessions are refused GraphQL and the Actions-variables API, so they can only use the REST forms in the [appendix](#appendix-rest-equivalents-for-agent-sessions), and still cannot set `ENFORCE_GATES`. |
+| **Where** | S1's own machine: `gh` ≥ 2.40 authenticated as @ELSHAHALY, plus a full clone of the repo. `gh pr …` uses GraphQL, which works there. Sandboxed sessions are refused GraphQL and the Actions-variables API, so they can only use the REST forms in the [appendix](#appendix-rest-equivalents-for-agent-sessions), and still cannot set `ENFORCE_GATES`. |
 | **Decisions** | Phase F plan D8 (merge commits, explicit retarget), D9 (enforce before merging), D10 (protection last, 7 checks), D11 (second code owners). |
 | **Never** | `--squash`, `--rebase`, `--admin`, a force push, deleting a branch that is still some open PR's base, or committing a secret to "prove" a gate. |
 
@@ -254,7 +254,7 @@ Related: [repo-admin-setup.md](repo-admin-setup.md) §3 (the protection payload,
 
 ## Appendix: REST equivalents for agent sessions
 
-Claude Code sessions get HTTP 403 on GraphQL, so `gh pr …` fails there. These REST calls do the same things, apart from setting Actions variables, which the agent proxy blocks:
+Sandboxed sessions get HTTP 403 on GraphQL, so `gh pr …` fails there. These REST calls do the same things, apart from setting Actions variables, which the agent proxy blocks:
 
 | Step | REST |
 |---|---|

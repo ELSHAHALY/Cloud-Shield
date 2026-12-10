@@ -123,7 +123,7 @@ flowchart LR
 
 - Contract-first REST API (OpenAPI) with tenant isolation, an audit trail and a decoy route.
 - React SPA with a customer portal, a SecOps SOC dashboard and a regional GRC hub (EG / EU / SA).
-- IR reports with MITRE ATT&CK triage, impact analysis and remediation snippets, plus an optional, redacted LLM summary that is off by default.
+- IR reports with MITRE ATT&CK triage, impact analysis and remediation snippets.
 
 ---
 
@@ -145,7 +145,7 @@ flowchart LR
 ```text
 .github/
   workflows/ci.yml          8 gate jobs (6 security + soar + app), optional app-smoke, terraform plan via OIDC
-  CODEOWNERS · dependabot.yml · pull_request_template.md
+  CODEOWNERS · pull_request_template.md
 infra/terraform/
   bootstrap/                one-time: state bucket, GitHub OIDC + plan role, budget, guardrails
   modules/                  one module per trust boundary
@@ -379,7 +379,6 @@ See ADR-0002 §3 for the full definition.
 | Edge bus; PB-04, PB-05, harvester, sweeper and notifier Lambdas; sighting table | free tier at lab volume | flags |
 | GuardDuty Runtime Monitoring (PB-04 prerequisite) | per vCPU-hour after the trial | **off** |
 | Cognito Essentials (TOTP) | free tier for lab MAU | **on** |
-| LLM summary in the IR report | provider-billed per run, opt-in only | off |
 
 </details>
 

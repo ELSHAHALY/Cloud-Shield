@@ -56,7 +56,7 @@ The plan (`CloudShield_Capstone_Plan_and_Architecture.pdf`) was reviewed against
   - EBS encryption by default
 - **`modules/network`**: VPC `10.20.0.0/16`, the 4 subnet tiers from §4.4, one NAT, free S3/DynamoDB gateway endpoints, and Flow Logs as Parquet with Hive partitions.
 - **`modules/log-archive`**: KMS-encrypted S3 archive with the flow-log delivery policy.
-- **Repo files:** ADR-0001, CODEOWNERS, Dependabot, PR template, pre-commit, Makefile.
+- **Repo files:** ADR-0001, CODEOWNERS, PR template, pre-commit, Makefile.
 
 ### 2.3 Planning step (8 Oct)
 
@@ -374,7 +374,7 @@ Branch `feat/s1-s2-edge-identity-waf` (stacked on #2). Plan: `docs/plans/s1-s2-e
 | WAF logs + hunting | S3 | `aws-waf-logs-*` bucket (Authorization / cookie / origin header redacted), Glue `waf_logs` table, hunt query `04`. |
 | **PB-04** ECS containment | S3 | Proves task ↔ service membership with `ListTasks`, captures task metadata, `StopTask`, `forceNewDeployment`, verifies the specific new deployment + dead processes; evidence after CONTAINED. Needs GuardDuty Runtime Monitoring (off by default). |
 | **PB-05** edge IP block | S3 | Dedicated event bus (Deny for unlisted publishers); harvester publishes an IP only after **2 consecutive** harvests of the `/api/*` rate rule; PB-05 re-checks the IP rules and never-block list and **corroborates with WAF's own rate-limited keys** before an add-only, lock-token `UpdateIPSet` + read-back. **Auto-expiry sweeper** lifts blocks after `blockExpiresAt` (24 h), remove-only. |
-| Enhancements | S3 | ChatOps notifier (webhook URL from SSM SecureString; https + exact host allow-list, no redirects/proxies; never raises into SNS; 4-grant IAM). IR report: executive triage (ATT&CK, impact, eradication/recovery) + PB-03 Terraform remediation snippet. Opt-in LLM summary (`tools/ai_summary.py`; off by default; redacted; `claude-opus-5-5` via the Messages API; never in the Lambda zip). |
+| Enhancements | S3 | ChatOps notifier (webhook URL from SSM SecureString; https + exact host allow-list, no redirects/proxies; never raises into SNS; 4-grant IAM). IR report: executive triage (ATT&CK, impact, eradication/recovery) + PB-03 Terraform remediation snippet. |
 | Sims D / E | S3 | Replay-local only, dry-run forced (cannot act even if the SSM switch flips mid-run). |
 
 ### Decisions (16 Oct, beyond the plan)
@@ -431,7 +431,7 @@ Branch `feat/s2-app-soc-ui-grc` → **PR #4** (stacked on #3; merge #1 → #2 �
 | `app/spa` | S2 | React 19 + Vite + Tailwind. Portal (documents, audit, onboarding), **SecOps SOC dashboard** (posture banner, MTTC gauge, ATT&CK bars, incidents, SOAR timeline, evidence + IR report download), **Regional GRC hub** (EG / EU / SA) and shared-responsibility matrix. Amplify v6 SRP + TOTP with `sessionStorage`; no inline script/style; the local sign-in is compiled out of production builds. |
 | `app/grc` | S2 / S3 | Ruleset `2026.10.0` (32 rules: EG-PDPL, EG-CBE, EU-GDPR, SA-PDPL, SA-NCA), matrix (AWS built; Azure/GCP mapped), platform facts, DPA/SLA **templates**. **Not legal advice**; every non-GDPR citation is `verify`. Residency/transfer rules report GAP for EG/SA/EU tenants by construction (us-east-1). |
 | Local stack | S2 / S1 | `docker-compose.local.yml`: moto 5.2.4, dev-only local IdP, idempotent seed (refuses non-local endpoints), the production docs-api image in local mode, the SPA on nginx at `http://localhost:3000`. `make local-up local-smoke local-down` ([runbook](runbooks/local-dev.md)). |
-| CI | S1 | New hard-failing **`gate: app (lint + typecheck + test + build)`** (moto service, Jest + Vitest coverage gates, OpenAPI drift, cognito build without `local-idp`, hadolint, compose config). Image built with context `app/` and the real gate outcomes as build args; push also needs `app`. Semgrep `p/typescript` + `p/react`; Checkov `--framework dockerfile`; optional `app-smoke`. Dependabot npm ×3, docker ×3, docker-compose. |
+| CI | S1 | New hard-failing **`gate: app (lint + typecheck + test + build)`** (moto service, Jest + Vitest coverage gates, OpenAPI drift, cognito build without `local-idp`, hadolint, compose config). Image built with context `app/` and the real gate outcomes as build args; push also needs `app`. Semgrep `p/typescript` + `p/react`; Checkov `--framework dockerfile`; optional `app-smoke`. |
 
 ### Audit: PASS WITH FIXES (0 critical, 0 high, 2 medium, 8 low, 2 info)
 
@@ -444,7 +444,7 @@ The lows tighten the pre-auth limiter (E3), DynamoDB error mapping (E4), honest 
 
 ### Proven
 
-- **Linux CI on PR #4 (`471a0e4`): every job green**, including `gate: app` and `app-smoke`. The scan steps really passed (not fail-open): Semgrep 95 rules, 0 findings (first run of `p/typescript` / `p/react`); Trivy image 0 fixable CRITICAL/HIGH; SBOM uploaded; Dependabot config accepted (`docker-compose` ecosystem valid).
+- **Linux CI on PR #4 (`471a0e4`): every job green**, including `gate: app` and `app-smoke`. The scan steps really passed (not fail-open): Semgrep 95 rules, 0 findings (first run of `p/typescript` / `p/react`); Trivy image 0 fixable CRITICAL/HIGH; SBOM uploaded.
 - Locally after the audit fixes (Linux, CI-pinned versions): docs-api Jest **290 tests / 17 suites** on moto (94.5 % lines, 86.8 % branches; gates 90 / 85); SPA Vitest **50** (96.3 % lines); local-dev Jest 5; `make local-smoke` **8/8**; SPA renders with no console/CSP errors (headless Chromium); `terraform test` **110/110** (compute 22, data 6, detection 14, edge 14, identity 8, lab-targets 1, log-archive 3, soar 42); `validate` 11/11; `fmt` clean; Checkov 953 terraform + 202 dockerfile passed, 0 failed; Trivy fs and image clean; Gitleaks clean; hadolint + actionlint clean; ruff clean, pytest 97.6 %.
 
 **Not proven:** nothing applied to AWS. moto does not enforce IAM, KMS key ids, bucket policies or Object Lock retention reads. The verify-on-first-apply list is plan §16 / ADR-0006 (viewer address through HTTP_PROXY incl. IPv6; NONE decoy routes vs `{proxy+}`; conditioned `PutEvents` vs the bus Deny; GSI Query with `kms:Decrypt` via DynamoDB; Object Lock error codes; pre-signed SSE-KMS + `VersionId` downloads; cross-table transactions; distroless 1000:1000; Amplify SRP + TOTP under the CloudFront CSP; ZAP; `/soc/posture` gates).
@@ -458,7 +458,7 @@ The build sandbox blocked `registry.terraform.io` and `semgrep.dev`, and interce
 ### Next
 
 1. Review/merge **#1 → #2 → #3 → #4**. CODEOWNERS now asks S2 + S1 on auth/config/Dockerfile/compose, and S2 + S3 on soc/, decoy/, grc/ and `app-integration.tf`.
-2. Repo admin: add the required check **`gate: app (lint + typecheck + test + build)`** (runbook `repo-admin-setup.md`); set `ENFORCE_GATES=true` once `scripts/gate-selftest.sh all` is green (now including the dockerfile seeds). Install the Claude GitHub App on the repo if PR events should reach agent sessions.
+2. Repo admin: add the required check **`gate: app (lint + typecheck + test + build)`** (runbook `repo-admin-setup.md`); set `ENFORCE_GATES=true` once `scripts/gate-selftest.sh all` is green (now including the dockerfile seeds).
 3. First lab apply with `container_image` + `enable_edge`: deploy the SPA (`docs/runbooks/spa-deploy.md`), create each tenant's first admin (`tenant-provisioning.md`, tenant-id format D7, onboarding D26), work through the verify list. Decoy flags stay off until verify items 1–3 pass.
 4. Before the demo: have every `verify` legal item checked against the official text, or present it explicitly as unverified.
 5. Follow-ups recorded in ADR-0006: a WAF-corroborated decoy block, an audit-stream tamper consumer, STS session tags with `dynamodb:LeadingKeys`, a separate SOC read service, GuardDuty Malware Protection for uploads, and a decoy attack sim.

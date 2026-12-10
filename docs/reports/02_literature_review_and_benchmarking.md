@@ -68,7 +68,7 @@ CloudShield's pipeline maps onto the four families as follows. Practice identifi
 | PO: prepare the organisation | Roles and ownership per domain; review rules; documented decisions | [repo: .github/CODEOWNERS]; [repo: docs/adr/]; [repo: .github/pull_request_template.md] |
 | PS: protect the software | Third-party actions pinned to full commit SHAs; images pinned by digest; ECR tags immutable; no long-lived CI keys (GitHub OIDC) | [repo: .github/workflows/ci.yml header]; [repo: infra/terraform/modules/compute/variables.tf `container_image` validation]; [repo: infra/terraform/modules/compute/main.tf `aws_ecr_repository.app`]; [repo: infra/terraform/bootstrap/main.tf §2] |
 | PW: produce well-secured software | SAST (Semgrep), SCA (Trivy fs), IaC policy (Checkov), image scan (Trivy image), DAST (ZAP baseline), secrets scanning (Gitleaks, full history); contract-first API; tests with coverage gates | [repo: .github/workflows/ci.yml]; [repo: app/openapi.yaml]; [repo: soar/pyproject.toml] |
-| RV: respond to vulnerabilities | Dependabot for actions, Terraform providers, npm packages and Docker images; the gate self-test that proves each gate trips | [repo: .github/dependabot.yml]; [repo: scripts/gate-selftest.sh] |
+| RV: respond to vulnerabilities | The SCA and image gates (Trivy) on every pull request; the gate self-test that proves each gate trips | [repo: .github/workflows/ci.yml jobs `sca`, `image`]; [repo: scripts/gate-selftest.sh] |
 
 **Where CloudShield falls short of the SSDF's intent.** There is no signed release or provenance attestation (PS family), and no recorded vulnerability-disclosure process (RV family). Both are listed as follow-ups in §2.6.
 
@@ -93,7 +93,7 @@ The OWASP Top 10 (2021 edition) is an awareness list of web-application risk cat
 | A01 Broken Access Control | Tenant taken only from the verified token; cross-tenant requests answer 404; RBAC from verified groups | [repo: app/README.md "Identity and request contract"] |
 | A03 Injection | Semgrep SAST; request validation from the OpenAPI contract | [repo: .github/workflows/ci.yml job `sast`]; [repo: app/openapi.yaml] |
 | A05 Security Misconfiguration | Checkov on Terraform and Dockerfiles; ZAP header rules set to FAIL | [repo: .github/workflows/ci.yml job `iac`]; [repo: .zap/rules.tsv] |
-| A06 Vulnerable and Outdated Components | Trivy fs on lockfiles; Trivy image; Dependabot | [repo: .github/workflows/ci.yml jobs `sca`, `image`]; [repo: .github/dependabot.yml] |
+| A06 Vulnerable and Outdated Components | Trivy fs on lockfiles; Trivy image | [repo: .github/workflows/ci.yml jobs `sca`, `image`] |
 | A07 Identification and Authentication Failures | Cognito with TOTP MFA and admin-only sign-up; API re-verifies signature, `iss`, `aud` and `token_use` | [repo: docs/HANDOFF.md §12 "What was built"]; [repo: app/README.md] |
 | A08 Software and Data Integrity Failures | SHA-pinned actions, digest-pinned images, CycloneDX SBOM | [repo: .github/workflows/ci.yml job `image`] |
 | A09 Security Logging and Monitoring Failures | Audit event for every state change; CloudTrail with S3 data events | [repo: app/README.md]; [repo: infra/terraform/modules/detection/cloudtrail.tf] |

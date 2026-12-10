@@ -44,7 +44,7 @@ The only code changes are a **client-side GRC readiness-pack export** in the SPA
 | F3 | Repo settings: merge, squash and rebase are all allowed; `delete_branch_on_merge=false`; `allow_update_branch=false`; **`main` is not protected**. | [repo: REST] | D8, D10 |
 | F4 | Exact CI job `name:`s: `gate: secrets (gitleaks)`, `gate: sast (semgrep)`, `gate: sca (trivy fs)`, `gate: soar (ruff + pytest)`, `gate: app (lint + typecheck + test + build)`, `gate: iac (terraform + checkov)`, `gate: image (trivy image + sbom)`, `app-smoke (docker compose, optional)`, `terraform plan (dev)`, `gate: dast (zap baseline)`. | [repo ci.yml] | D10 |
 | F5 | `repo-admin-setup.md` §3 requires secrets/sast/sca/iac/app/image but **not `soar`**. README §3 lists only 5 checks (no soar, no app). HANDOFF §10 says to add soar. | [repo] | Stage 1 doc fixes |
-| F6 | From Claude Code sessions **GitHub GraphQL is refused** (`gh pr list` gives HTTP 403), so `gh pr …` subcommands fail in the agent sandbox. REST (`gh api repos/…`) works. The **Actions variables API path is blocked** by the proxy, so the agent cannot set `ENFORCE_GATES` (only S1 can, as admin, anyway). The Actions runs and jobs paths work. | [observed] | Part 4 uses REST; the runbook is for S1's own machine, where `gh pr` works |
+| F6 | From sandboxed sessions **GitHub GraphQL is refused** (`gh pr list` gives HTTP 403), so `gh pr …` subcommands fail in the agent sandbox. REST (`gh api repos/…`) works. The **Actions variables API path is blocked** by the proxy, so the agent cannot set `ENFORCE_GATES` (only S1 can, as admin, anyway). The Actions runs and jobs paths work. | [observed] | Part 4 uses REST; the runbook is for S1's own machine, where `gh pr` works |
 | F7 | CODEOWNERS has single-owner paths: `*`, `/infra/`, bootstrap/network/compute/edge, `/Makefile` (S1 only); `/app/`, data, identity (S2 only); `/soar/`, `/detection/`, `/attack-sim/`, modules soar and log-archive (S3 only). A PR author's own approval never counts, and GitHub evaluates CODEOWNERS **from the base branch** [doc]. With "Require review from Code Owners", a PR by @ahklsfg that touches an S3-only path can never be code-owner-approved; the same holds for S1 and S2. | [repo] [doc] | D10, D11, Q1 |
 | F8 | **SOAR coverage is configured in `soar/pyproject.toml`:** `[tool.coverage.run] branch=true, source=[core, safety_guard, playbooks, notifier, tools, sims]`, `[tool.coverage.report] fail_under=95`. pytest runs from `soar/` with `pythonpath=["."]`, and there is **no `soar` package**. So `--cov=soar` would measure nothing useful and would fight the configured `source`, and `--cov-fail-under=95` would duplicate `fail_under`. CI and `make soar-test` run `python -m pytest --cov`. The CI step is still **labelled "pytest (coverage >= 90%)"** (stale). | [repo] | D2 |
 | F9 | `npm test` in docs-api is plain `jest`: no coverage flag. Thresholds are in `jest.config.js` (lines/statements/functions 90, branches 85). The `*.int.test.ts` suites need moto at `MOTO_ENDPOINT` (default `http://localhost:5000`). In the SPA, `test` is `vitest run` with no coverage; `test:coverage` exists; thresholds are in `vitest.config.ts` (80/80/80/75). | [repo] | D3 |
@@ -344,7 +344,7 @@ for b in feat/s3-soar-playbooks feat/s3-detection-athena-sims feat/s1-s2-edge-id
 11. ADR summary table.
 12. Known limits (ADR-0002 §5).
 
-**04 DevSecOps pipeline.** Sources: `ci.yml`; `scripts/gate-selftest.sh`; `.zap/rules.tsv`; `.github/{dependabot.yml,CODEOWNERS}`; `bootstrap/main.tf` (OIDC plan role); `modules/compute/ci-push.tf`; the Dockerfiles; `.hadolint.yaml`; `repo-admin-setup.md`; the cutover runbook; HANDOFF §5, §10–§13.
+**04 DevSecOps pipeline.** Sources: `ci.yml`; `scripts/gate-selftest.sh`; `.zap/rules.tsv`; `.github/CODEOWNERS`; `bootstrap/main.tf` (OIDC plan role); `modules/compute/ci-push.tf`; the Dockerfiles; `.hadolint.yaml`; `repo-admin-setup.md`; the cutover runbook; HANDOFF §5, §10–§13.
 1. Overview: a job table (order, tool and version, threshold, hard vs fail-open, artefacts).
 2. Gate by gate:
    - **secrets:** full history; the allow-list caveat;
@@ -357,7 +357,7 @@ for b in feat/s3-soar-playbooks feat/s3-detection-athena-sims feat/s1-s2-edge-id
 3. Fail-open → enforced: the real-outcome outputs; push only when every scan succeeded.
 4. Proving the gates trip: the seed table; proven vs not proven.
 5. CI identity: OIDC; the plan role (read-only, its sub patterns); the ECR push role (exact `main` sub; `id-token: write` on that job only); no long-lived keys; the `job_workflow_ref` follow-up.
-6. Supply chain: SHA-pinned actions; Dependabot; exact versions and lockfiles; `--ignore-scripts`; digest-pinned images; ECR immutable + scan-on-push; deploy by digest; a SLSA self-assessment [inferred, not certified].
+6. Supply chain: SHA-pinned actions; exact versions and lockfiles; `--ignore-scripts`; digest-pinned images; ECR immutable + scan-on-push; deploy by digest; a SLSA self-assessment [inferred, not certified].
 7. Container hardening: distroless `nodejs24-debian13:nonroot`; 1000:1000; read-only rootfs; `/tmp` only; `cap_drop ALL`; no-new-privileges (compose); hadolint; Checkov dockerfile; the build-info gate outcomes; the task-definition env filter.
 8. Local shift-left: pre-commit, Makefile targets, `make verify-all`.
 9. Branch protection and review (D10, D11).
@@ -394,7 +394,7 @@ for b in feat/s3-soar-playbooks feat/s3-detection-athena-sims feat/s1-s2-edge-id
 6. Automation boundary: it stops at CONTAINED; the sweeper is expiry, not recovery; eradication runbooks.
 7. **MTTC:** the §7.2 definition, classes, statistics, validity threats, and a status table.
 8. Evidence and chain of custody: canonical JSON; S3 SHA-256 checksums; the hash on the row; append-only `evidenceRecords`; version pinning; recompute with exit 2; TS/Python parity through the golden fixtures; Object Lock off by default with the D13 pass-through.
-9. IR report, ChatOps and the LLM hook (off by default).
+9. IR report and ChatOps.
 10. Limits and follow-ups (DNS channel, PB-04 no eradication, shared egress, bus-policy trust, decoy corroboration, audit-stream consumer).
 
 **07 Verification, attack simulations and QA.** Sources: the verify-all summary (Part 4), CI runs (F2 + PR #PF), HANDOFF §5, §10–§13, the test suites, `soar/sims/*`, `coc_golden.json`, the seed, ADR-0004 §9, ADR-0005 and ADR-0006 verify lists. Detail in §7.3.

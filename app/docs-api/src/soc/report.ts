@@ -1,5 +1,5 @@
 // IR report "live verification view" (plan D17 §7.4): the IrReport field
-// names of soar/tools/generate_ir_report.py (minus ai_summary and
+// names of soar/tools/generate_ir_report.py (minus
 // iac_remediation), rendered as JSON or as a Markdown download. The Python
 // tool stays authoritative. Every interpolated value is escaped so the
 // Markdown can never carry raw HTML.
@@ -116,6 +116,6 @@ export function toMarkdown(r: IrReport): string {
   } else {
     lines.push("No evidence recorded for this incident.");
   }
-  lines.push("", "IaC remediation and the AI summary are not part of this view: run `make ir-report`.");
+  lines.push("", "IaC remediation is not part of this view: run `make ir-report`.");
   return lines.join("\n") + "\n";
 }

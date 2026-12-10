@@ -54,7 +54,7 @@
 
 | # | Decision |
 |---|---|
-| **D1 Scope** | All in, in this order: edge + identity + ECR push + WAF logging/hunting → **PB-04, PB-05, router** → zero-cost enhancements (notifier, triage report, optional LLM hook, IaC snippet). |
+| **D1 Scope** | All in, in this order: edge + identity + ECR push + WAF logging/hunting → **PB-04, PB-05, router** → zero-cost enhancements (notifier, triage report, IaC snippet). |
 | D2 | One CloudFront distribution: `/*` → private SPA bucket (OAC); `/api/*` → REGIONAL REST API. Same origin, so no CORS. |
 | D3 | CloudFront adds a random `x-origin-verify` header; regional ACL rule 0 blocks anything without it. API Gateway blanks it before the backend. This is a bypass deterrent, **not** authentication; anyone with WAF or CloudFront read access can see it. |
 | D4 | **CloudFront ACL:** p0 `SoarBlockedIps` (PB-05), IP reputation, rate limit (429), Common rule set, KnownBadInputs. **Regional ACL:** OriginVerify, KnownBadInputs, SQLi. |
@@ -70,7 +70,7 @@
 | **D14 IP guard** | See §4.2: global unicast only, never-block list in SSM, /32 and /128 only, edge-sourced only, fresh events only. |
 | **D15 Block lifetime** | PB-05 records `blockExpiresAt` (default TTL 24 h) on the row. **Nothing removes blocks automatically** (§6.4). `tools/list_expired_blocks.py` (read-only) lists overdue blocks for an analyst. |
 | **D16 Notifier secret** | The webhook URL is a credential. The operator creates it as an SSM **SecureString** under the SOAR CMK, out of band, so it never enters Terraform state or the repo. Terraform knows only the parameter **name**. |
-| **D17 LLM hook** | Off by default, opt-in per run (`--ai-summary` **and** `CLOUDSHIELD_LLM_PROVIDER` set). Fixed endpoint allow-list; redacted input. Never in a Lambda. Tests never touch the network. |
+| **D17 LLM hook** | Dropped before release: the IR report is fully deterministic. |
 | D18 | Scope tag stays `cloudshield:soar-scope=in-scope` (F18). |
 | **D19 Runtime routing** | ECS Runtime findings reach the router **only at ≥ `min_severity`** (7). No `always_route` entry for `*:Runtime/*`, because auto-stopping production tasks on Medium findings is too aggressive. |
 | **D20 Sims D/E** | Replay-local fixtures only: no `--target aws`, no `live-aws`. Additionally, the runner refuses (exit 3) unless the SSM dry-run switch reads `true`. Against a real account they can only ever produce `WOULD_CONTAIN_DRY_RUN`. |
@@ -271,13 +271,8 @@ Not granted anywhere: `wafv2:UpdateWebACL`, `wafv2:Delete*`, `wafv2:CreateIPSet`
 - **IaC remediation snippet (PB-03 incidents, posture loop §1.1):**
   - When `findingType` starts `Policy:S3/Bucket` and the bucket name is known, emit a ready-to-apply `resource "aws_s3_bucket_public_access_block" "<sanitised>" { bucket = "<name>" … four flags true }` plus `terraform import …`.
   - The bucket name is validated against the S3 bucket regex before it is interpolated. The resource label is `[a-z0-9_]`-sanitised. Anything invalid means no snippet (no HCL injection).
-- **Optional LLM hook (D17):**
-  - Active only with `--ai-summary` **and** `CLOUDSHIELD_LLM_PROVIDER=anthropic`, plus the key in `ANTHROPIC_API_KEY`. Otherwise the code path is skipped entirely.
-  - Input = a **redacted** projection: finding type, resource type, status, MTTC, action step names. Regex scrubbing replaces ARNs, 12-digit account ids, IPv4/IPv6, emails, `AKIA` / `ASIA` key ids and bucket names with placeholders. Raw evidence and rows are never sent.
-  - Goes through `core/http.py` with the allow-list `{"api.anthropic.com"}`.
-  - Output is labelled "AI-generated, advisory". Any error degrades to "AI summary unavailable"; exit codes are unchanged.
-  - **The Builder must load the `claude-api` skill before writing this**, for the model id and request shape.
-- **Tests:** an autouse fixture patches `socket.socket` / `urllib.request.urlopen` to raise. The hook is tested with an injected fake opener: redaction, opt-in gating, failure degradation.
+- **Optional LLM hook (D17):** dropped before release.
+- **Tests:** an autouse fixture patches `socket.socket` / `urllib.request.urlopen` to raise.
 
 ## 6. Sims, CI, docs and ownership
 
@@ -365,7 +360,6 @@ Not granted anywhere: `wafv2:UpdateWebACL`, `wafv2:Delete*`, `wafv2:CreateIPSet`
 | Dedicated bus, PB-04/05, harvester and notifier Lambdas | free tier at lab volume | flags |
 | GuardDuty Runtime Monitoring (PB-04 prerequisite) | per vCPU-hour after the trial | **off** (Phase C D3) |
 | Cognito Essentials (TOTP) | free tier for lab MAU | **on** |
-| LLM hook | provider-billed, per run, opt-in only | off |
 
 ## 9. Quality gates and the verify-on-apply list
 
@@ -415,7 +409,7 @@ Not granted anywhere: `wafv2:UpdateWebACL`, `wafv2:Delete*`, `wafv2:CreateIPSet`
 9. **SOAR core:** `Finding` (`source`, ECS, IP) → guard (tests first) → `Settings` / contract.
 10. **PB-04** + tests → **PB-05** (block + harvester) + tests → `list_expired_blocks`.
 11. `modules/soar` (playbooks.tf, edge-bus.tf, state-machine.tf) + mock and IAM suites → `local_router`, sims d/e, parity test.
-12. **Enhancements:** `core/http.py` → notifier (+ notify.tf, packager) → `core/attack.py` + report triage + IaC snippet → LLM hook (**load the `claude-api` skill first**).
+12. **Enhancements:** `core/http.py` → notifier (+ notify.tf, packager) → `core/attack.py` + report triage + IaC snippet.
 13. Checkov to 0 failed; coverage ≥ 95%.
 14. Docs: ADR-0004, ADR-0005, ADR-0002, READMEs, HANDOFF §12, runbooks, CODEOWNERS, `app/README`.
 
@@ -437,7 +431,6 @@ Not granted anywhere: `wafv2:UpdateWebACL`, `wafv2:Delete*`, `wafv2:CreateIPSet`
   - Terraform reverting blocks
 - **PB-04 wrong-service actions:** a forged `group`, a task from another cluster or service, the `startedBy` ↔ deployment check, tag conditions, and whether UpdateService could change anything but the deployment.
 - **Notifier:** secret handling (SecureString, no logging, cache), **SSRF** (scheme, host allow-list, redirects, proxies, userinfo, ports), and no exceptions leaking into SNS retries.
-- **LLM hook data egress:** truly off by default; redaction completeness; endpoint allow-list; no use in Lambdas.
 - The router still fails closed; CONTAINED is reachable only via `CheckContained`.
 
 **Validator:** fmt / validate / test, Checkov, ruff + pytest ≥ 95%, Gitleaks, actionlint, zip determinism. Then push and open **PR #3 stacked on #2** (merge order #1 → #2 → #3).

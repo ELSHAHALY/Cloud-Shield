@@ -127,7 +127,7 @@ The original RACI matrix (plan §2.2) is not in the repository: [source: plan PD
 
 | Work area | Paths | S1 | S2 | S3 |
 |---|---|---|---|---|
-| CI pipeline, gates, Dependabot | `/.github/` | R/A | I | C |
+| CI pipeline and gates | `/.github/` | R/A | I | C |
 | Bootstrap, network, compute, edge | `/infra/`, `modules/{network,compute,edge}` | R/A | I (C on `edge/api.tf`) | C |
 | Environment composition | `/infra/terraform/environments/` | R/A | I | C |
 | Application, data, identity | `/app/`, `modules/{data,identity}` | C | R/A | I (C on `soc/`, `decoy/`, `grc/`) |
@@ -359,7 +359,6 @@ The repository's own steady-state summary is "about US$33/month for the NAT gate
 | `enable_decoy_publisher` | Decoy events on the edge bus | EventBridge custom events US$1.00 per million [repo: README.md "Phase E costs"] | [verify: AWS pricing page, accessed —] |
 | `chatops_webhook_param_name` | Notifier Lambda | free tier at lab volume [repo: README.md "Phase D costs"] | [verify: AWS pricing page, accessed —] |
 | `evidence_object_lock_days`, `log_archive_object_lock_days` > 0 | GOVERNANCE Object Lock; locked versions block teardown for N days | Object Lock is off by default (`evidence_object_lock_days = 0`) [repo: infra/terraform/environments/dev/variables.tf, `evidence_object_lock_days`] | retained storage during the lock [verify: AWS pricing page, accessed —] |
-| LLM summary in the IR report (`tools/ai_summary.py`) | Opt-in API call per report | "provider-billed, per run, opt-in only" [repo: README.md "Phase D costs"] | not an AWS charge |
 
 ### 1.8.5 Lab-session estimate for the demo [inferred]
 
@@ -400,7 +399,7 @@ A demo day with the baseline and the report worker, without the edge, would on t
 | Decisions | ADRs; per-phase plan decision tables; HANDOFF §4 decision log | [repo: docs/adr/; docs/plans/; docs/HANDOFF.md §4] |
 | Status and hand-over | `docs/HANDOFF.md`, updated at the end of every phase | [repo: docs/HANDOFF.md] |
 | Local shift-left | pre-commit hooks (gitleaks, `terraform_fmt`, merge-conflict, private-key and AWS-credential detection, whitespace); Makefile targets (`make scan`, `make iac`, `make local-up`, `make verify-all`) | [repo: .pre-commit-config.yaml; Makefile] |
-| Dependency updates | Dependabot | [repo: .github/dependabot.yml] |
+| Dependency updates | Manual; the SCA and image gates flag vulnerable versions | [repo: .github/workflows/ci.yml jobs `sca`, `image`] |
 | Incident notifications (product, not team chat) | SNS email; optional ChatOps webhook notifier | [repo: docs/runbooks/chatops-setup.md] |
 | Agent sessions | Planner, builder, auditor and validator agents. From these sessions the GitHub GraphQL API is refused, so `gh pr …` fails and REST is used instead | [repo: docs/plans/depi-phase-f-capstone-complete.md F6] |
 | Team meetings, chat channel, cadence | [source: plan PDF, not in repo — team to verify] | |

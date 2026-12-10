@@ -24,7 +24,7 @@ soar/
   playbooks/pb05_waf_ip_block.py    event = {"action": "block", "event": ...}; also harvest_handler (the PB-05 publisher)
   playbooks/pb05_unblock_sweeper.py scheduled; lifts PB-05 blocks past blockExpiresAt (audit A2)
   notifier/handler.py               lambda_handler(SNS event, ctx) -> {"posted": bool, ...}; never raises
-  tools/                            operator CLIs, NOT in the Lambda zip: generate_ir_report, ai_summary, list_expired_blocks
+  tools/                            operator CLIs, NOT in the Lambda zip: generate_ir_report, list_expired_blocks
   sims/                             attack simulations (sims/README.md)
   tests/                            pytest + moto (no AWS credentials, no network); test_contract.py fails if this drifts from Terraform
 ```
@@ -167,11 +167,10 @@ The guard sees only what the caller wrote, so PB-05 repeats rules 1–4 itself, 
 
 ## IR report enhancements (plan §5.2)
 
-`python -m tools.generate_ir_report <incident-id> [--format md|json] [--ai-summary]`
+`python -m tools.generate_ir_report <incident-id> [--format md|json]`
 
 - **Executive summary:** status, MTTC verdict, impact, ATT&CK and tactic, eradication and recovery checklists with links to ADR-0003 / ADR-0005 / the recovery runbook. Deterministic, from `core/attack.py` (scenarios A, A-recon, B, C, D, E, and an "analyst review" default).
 - **IaC remediation (PB-03 incidents):** a ready-to-apply `aws_s3_bucket_public_access_block` block plus the `terraform import` line, emitted only when PB-03 recorded exactly one bucket name that passes the S3 naming rules. The resource label is `[a-z0-9_]`-sanitised. Anything else: no snippet.
-- **Optional AI summary (D17), off by default.** It runs only with `--ai-summary` **and** `CLOUDSHIELD_LLM_PROVIDER=anthropic` **and** `ANTHROPIC_API_KEY`. It sends a redacted projection (finding type, resource type, status, MTTC, step names; ARNs, account ids, IPs, emails, access key ids and bucket names replaced) to `https://api.anthropic.com/v1/messages` (model `claude-opus-5-5`, effort `low`, server-side refusal fallback `"default"`) through `core/http.py`. The output is labelled "AI-generated, advisory"; any error gives "AI summary unavailable" and never changes the exit code. `tools/` is not in the Lambda zip, so no Lambda can import it.
 
 ## Develop
 
