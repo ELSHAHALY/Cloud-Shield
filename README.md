@@ -289,7 +289,27 @@ make local-smoke    # health, tenant isolation, decoy → audit + bus, scenario 
 make local-down
 ```
 
-Open <http://localhost:3000> and sign in as one of the seeded demo users (for example `alice`, `mallory` or `sam`).
+Open <http://localhost:3000> and pick one of the seeded demo users. There is no password or MFA; this screen never exists in a deployed build.
+
+| User | Tenant | Role | What to try |
+|---|---|---|---|
+| `alice` | Acme (EU + EG) | admin | Documents, audit trail, GRC assessment |
+| `mallory` | Nile (EG) | member | Open an Acme document URL: the API answers **404**, so another tenant's data is invisible |
+| `dina` | Nile (EG, CBE-regulated) | admin | **GRC hub** → download the Compliance Readiness Pack |
+| `sam` | SecOps | secops-analyst | **SOC** dashboard, incident timelines, **Verify evidence** |
+
+### Guided tour (about 5 minutes)
+
+1. **Tenant isolation:** as `mallory`, open `http://localhost:3000/documents/0192b3c4-0000-7000-8000-00000000a001` (an Acme document). It is not found.
+2. **Automated containment:** replay the stolen-EC2-credentials scenario against emulated AWS. The playbook output lists seven verified checks, including `roleSessionsRevoked: true`:
+
+   ```bash
+   cd soar && python -m pytest tests/test_sims.py -k replay_local_scenario_a_contains -s -q
+   ```
+
+3. **Chain of custody:** as `sam`, open **SOC** → incident `local-a-cred-exfil` → **Verify evidence** (*intact*), then `local-c-public-bucket` → **Verify evidence** (*BROKEN*: the seed deliberately tampers with one evidence object).
+
+All data on the local stack is seeded; MTTC figures shown there are not measurements.
 
 docs-api runs its **production image** with `CLOUDSHIELD_ENV=local`, which the configuration validator accepts only alongside a local emulator endpoint. The same image refuses to start in `aws` mode if any local or endpoint-override variable is set.
 
